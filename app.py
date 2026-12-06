@@ -10,7 +10,7 @@ Run locally:
 import numpy as np
 import pandas as pd
 import streamlit as st
-import matplotlib.pyplot as plt
+import altair as alt
 import yfinance as yf
 
 TRADING_DAYS = 252  # trading days in one year, used to annualize results
@@ -38,6 +38,30 @@ def download_closes(tickers: tuple, period: str) -> pd.DataFrame:
     if isinstance(closes, pd.Series):  # a single ticker can come back as a Series
         closes = closes.to_frame(name=tickers[0])
     return closes
+
+
+def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list):
+    """Clean line chart with hover tooltips. Each column of 'data' becomes one line."""
+    long = (
+        data.reset_index(names="Date")
+        .melt("Date", var_name="Series", value_name="Value")
+        .dropna()
+    )
+    return (
+        alt.Chart(long)
+        .mark_line(strokeWidth=2)
+        .encode(
+            x=alt.X("Date:T", title=None),
+            y=alt.Y("Value:Q", title=y_title, scale=alt.Scale(zero=False),
+                    axis=alt.Axis(format=y_format)),
+            color=alt.Color("Series:N",
+                            scale=alt.Scale(domain=list(data.columns), range=colors),
+                            legend=alt.Legend(orient="top", title=None)),
+            tooltip=[alt.Tooltip("Date:T"), "Series:N",
+                     alt.Tooltip("Value:Q", format=y_format)],
+        )
+        .properties(height=320)
+    )
 
 
 def get_closes(tickers: list, period: str):
@@ -150,24 +174,21 @@ def stock_tab(ticker: str):
     c1.metric("Current price", f"${current:,.2f}")
     c2.metric("20-day moving average", f"${ma20_now:,.2f}")
     c3.metric("50-day moving average", f"${ma50_now:,.2f}")
-    c4.metric("Trend", trend)
+    c4.caption("Trend")
+    c4.markdown(f"#### {trend}")  # plain text so long labels are not cut off
 
     # Price chart with both moving averages
-    fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(price.index, price, label="Close", color="#1f4e79", linewidth=1.5)
-    ax.plot(ma20.index, ma20, label="20-day MA", color="orange")
-    ax.plot(ma50.index, ma50, label="50-day MA", color="green")
-    ax.set_title(f"{ticker}: 6-month price with moving averages")
-    ax.set_ylabel("Price ($)")
-    ax.legend()
-    ax.grid(alpha=0.3)
-    st.pyplot(fig)
-    plt.close(fig)
+    st.markdown(f"#### {ticker}: 6-month price with moving averages")
+    chart_data = pd.DataFrame({"Close": price, "20-day MA": ma20, "50-day MA": ma50})
+    st.altair_chart(line_chart(chart_data, "Price ($)", "$,.2f",
+                               ["#1f4e79", "#f0a202", "#2e8b57"]))
 
     # Momentum and risk
     r1, r2 = st.columns(2)
-    r1.metric("RSI (14-day)", f"{rsi_now:.1f}", delta=rsi_result, delta_color="off")
-    r2.metric("Volatility (20-day, annualized)", f"{vol_now:.1%}", delta=f"{vol_result} risk", delta_color="off")
+    r1.metric("RSI (14-day)", f"{rsi_now:.1f}")
+    r1.caption(f"Signal: **{rsi_result}**")
+    r2.metric("Volatility (20-day, annualized)", f"{vol_now:.1%}")
+    r2.caption(f"Risk level: **{vol_result}**")
 
     # Recommendation
     st.markdown("### Trading recommendation")
@@ -266,13 +287,13 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     c3.metric("Portfolio minus benchmark", f"{relative:+.2%}")
 
     st.markdown("#### Results table")
-    styled = table.style.format({
+    styled = table.rename_axis("Holding").reset_index().style.format({
         "Total return": "{:.2%}",
         "Annualized return": "{:.2%}",
         "Annualized volatility": "{:.2%}",
         "Sharpe ratio": "{:.2f}",
     })
-    st.dataframe(styled)
+    st.dataframe(styled, hide_index=True)
 
     # Charts
     left, right = st.columns(2)
@@ -282,10 +303,27 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
             "Portfolio": (1 + port_returns).cumprod(),
             bench_label: (1 + bench_returns).cumprod(),
         })
-        st.line_chart(growth)
+        st.altair_chart(line_chart(growth, "Value of $1", "$.2f", ["#1f4e79", "#e07b39"]))
     with right:
         st.markdown("#### Total return by holding")
-        st.bar_chart(table["Total return"])
+        bar_data = table["Total return"].rename_axis("Holding").reset_index()
+        bar_data["Type"] = ["Stock"] * len(tickers) + ["Portfolio", "Benchmark"]
+        bars = (
+            alt.Chart(bar_data)
+            .mark_bar()
+            .encode(
+                x=alt.X("Holding:N", sort=list(bar_data["Holding"]), title=None,
+                        axis=alt.Axis(labelAngle=-35, labelOverlap=False, labelLimit=200)),
+                y=alt.Y("Total return:Q", title="Total return", axis=alt.Axis(format="%")),
+                color=alt.Color("Type:N",
+                                scale=alt.Scale(domain=["Stock", "Portfolio", "Benchmark"],
+                                                range=["#9db4cc", "#1f4e79", "#e07b39"]),
+                                legend=alt.Legend(orient="top", title=None)),
+                tooltip=["Holding", alt.Tooltip("Total return:Q", format=".2%")],
+            )
+            .properties(height=320)
+        )
+        st.altair_chart(bars)
 
     # Step 6-7: interpretation
     beat = relative > 0
