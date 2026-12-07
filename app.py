@@ -22,164 +22,170 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# DESIGN SYSTEM
-# Part 1 uses an indigo accent, Part 2 uses a teal accent, so the two tabs
-# feel different. Dark panels hold the headline, white cards hold details.
+# DESIGN SYSTEM: "Cream and forest"
+# Cream paper, serif headlines, forest green as the main color,
+# burgundy and gold as supporting accents.
 # ---------------------------------------------------------------------------
 
-NAVY = "#1E1B4B"
-INDIGO = "#5B5BD6"
-TEAL = "#0F9D8A"
-AMBER = "#E9A23B"
-CORAL = "#F0705A"
-MIX_COLORS = ["#5B5BD6", "#0F9D8A", "#E9A23B", "#F0705A", "#C55EA0"]
+INK = "#1E2A24"
+FOREST = "#2F5D50"
+BURGUNDY = "#8C2F39"
+GOLD = "#C99A3B"
+SLATE = "#4F6D8A"
+# Company names for common tickers, shown on the holding cards.
+# Tickers not in this list simply show without a name.
+COMPANY_NAMES = {
+    "AAPL": "Apple", "MSFT": "Microsoft", "GOOGL": "Alphabet", "GOOG": "Alphabet", "AMZN": "Amazon",
+    "META": "Meta Platforms", "NVDA": "NVIDIA", "TSLA": "Tesla", "NFLX": "Netflix", "AMD": "AMD",
+    "INTC": "Intel", "ORCL": "Oracle", "CRM": "Salesforce", "ADBE": "Adobe", "IBM": "IBM",
+    "PLTR": "Palantir", "AVGO": "Broadcom", "CSCO": "Cisco", "QCOM": "Qualcomm",
+    "JPM": "JPMorgan Chase", "BAC": "Bank of America", "WFC": "Wells Fargo", "GS": "Goldman Sachs",
+    "MS": "Morgan Stanley", "C": "Citigroup", "V": "Visa", "MA": "Mastercard", "AXP": "American Express",
+    "BRK-B": "Berkshire Hathaway", "JNJ": "Johnson & Johnson", "PFE": "Pfizer", "MRK": "Merck",
+    "UNH": "UnitedHealth", "ABBV": "AbbVie", "LLY": "Eli Lilly", "XOM": "Exxon Mobil", "CVX": "Chevron",
+    "KO": "Coca-Cola", "PEP": "PepsiCo", "WMT": "Walmart", "COST": "Costco", "TGT": "Target",
+    "HD": "Home Depot", "MCD": "McDonald's", "NKE": "Nike", "SBUX": "Starbucks", "DIS": "Disney",
+    "PG": "Procter & Gamble", "BA": "Boeing", "CAT": "Caterpillar", "GE": "GE Aerospace",
+    "T": "AT&T", "VZ": "Verizon", "SPY": "S&P 500 ETF", "QQQ": "Nasdaq-100 ETF", "DIA": "Dow Jones ETF",
+    "IWM": "Russell 2000 ETF", "VTI": "Total Stock Market ETF", "TLT": "20+ Year Treasury ETF",
+    "GLD": "Gold ETF", "AGG": "US Bond ETF",
+}
 
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --ink: #1F1D36; --muted: #6E6B85; --line: #ECE9F5; --bg: #FAF9FD;
-  --indigo: #5B5BD6; --teal: #0F9D8A; --amber: #E9A23B; --coral: #F0705A;
+  --ink: #1E2A24; --muted: #6F6E66; --line: #E8E2D6; --bg: #FCFAF6; --paper: #FFFFFF;
+  --forest: #2F5D50; --burgundy: #8C2F39; --gold: #C99A3B;
+  --serif: 'Source Serif 4', Georgia, serif; --sans: 'Inter', sans-serif;
 }
 
 /* ---------- base ---------- */
 .stApp { background: var(--bg); }
-.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp li, .stApp label,
-.stApp input, .stApp table, .stApp .ds { font-family: 'Plus Jakarta Sans', sans-serif; }
+.stApp p, .stApp li, .stApp label, .stApp input, .stApp table { font-family: var(--sans); }
+.stApp h1, .stApp h2, .stApp h3 { font-family: var(--serif); font-weight: 600; color: var(--ink); }
 .block-container { padding-top: 2.2rem; max-width: 1280px; }
 
-/* ---------- sidebar: dark control panel ---------- */
-[data-testid="stSidebar"] { background: #1E1B4B; }
-[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
-[data-testid="stSidebar"] label, [data-testid="stSidebar"] label p { color: #EEF0FF !important; }
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #A9ADE0 !important; }
-[data-testid="stSidebar"] [data-baseweb="input"],
-[data-testid="stSidebar"] [data-baseweb="base-input"],
-[data-testid="stSidebar"] input { background: #2B2763 !important; color: #FFFFFF !important; border-color: #3B3680 !important; }
-[data-testid="stSidebar"] button { color: #EEF0FF; }
-[data-testid="stSidebar"] [data-testid="stNumberInput"] button { background: #2B2763; }
+/* ---------- sidebar: light linen panel ---------- */
+[data-testid="stSidebar"] { background: #F3F0E8; border-right: 1px solid var(--line); }
+[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { font-family: var(--serif); font-weight: 600; }
+[data-testid="stSidebar"] [data-baseweb="input"], [data-testid="stSidebar"] [data-baseweb="base-input"],
+[data-testid="stSidebar"] input { background: #FFFFFF !important; }
 
-/* ---------- tabs as a segmented control ---------- */
-.stTabs [data-baseweb="tab-list"] { gap: 6px; background: #EFEDF8; padding: 6px; border-radius: 14px; width: fit-content; }
-.stTabs [data-baseweb="tab"] { border-radius: 10px; padding: 8px 20px; height: auto; background: transparent; }
-.stTabs [data-baseweb="tab"] p { font-weight: 700; font-size: .95rem; color: var(--muted); }
-.stTabs [aria-selected="true"] { background: #FFFFFF; box-shadow: 0 2px 8px rgba(30,27,75,.10); }
+/* ---------- tabs: underline in forest green ---------- */
+.stTabs [data-baseweb="tab"] p, .stTabs [role="tab"] p { font-weight: 700; font-size: .95rem; }
 .stTabs [aria-selected="true"] p { color: var(--ink); }
-.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
-/* newer Streamlit versions use role-based tab markup */
-.stTabs [role="tablist"] { gap: 6px; background: #EFEDF8; padding: 6px; border-radius: 14px; width: fit-content; border: none !important; box-shadow: none !important; }
-.stTabs [role="tablist"]::before, .stTabs [role="tablist"]::after,
-.stTabs [role="tab"]::before, .stTabs [role="tab"]::after { display: none !important; }
-.stTabs [role="tab"] { border-radius: 10px; padding: 8px 20px !important; border: none !important; box-shadow: none; }
-.stTabs [role="tab"] p { font-weight: 700; font-size: .95rem; color: var(--muted); }
-.stTabs [role="tab"][aria-selected="true"] { background: #FFFFFF; box-shadow: 0 2px 8px rgba(30,27,75,.10); }
-.stTabs [role="tab"][aria-selected="true"] p { color: var(--ink); }
-.stTabs .react-aria-SelectionIndicator { display: none !important; }
-.stTabs [role="tab"], .stTabs [role="tab"] * { border-bottom: none !important; text-decoration: none; }
-.stTabs [role="tablist"] + div, .stTabs [role="tablist"] ~ div[class] { border: none; }
+.stTabs [data-baseweb="tab-highlight"] { background-color: var(--forest) !important; }
+.stTabs .react-aria-SelectionIndicator { background-color: var(--forest) !important; }
 
-/* ---------- charts sit in white frames ---------- */
+/* ---------- charts and tables sit in white frames ---------- */
 [data-testid="stVegaLiteChart"], [data-testid="stArrowVegaLiteChart"] {
-  background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; padding: 0; overflow: hidden;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0; overflow: hidden;
 }
-[data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+[data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 
 /* ---------- masthead ---------- */
-.masthead { padding: 4px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
-.masthead .kicker { font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--indigo); }
-.masthead .title { font-family: 'DM Serif Display', serif; font-size: 2.7rem; color: var(--ink); line-height: 1.1; margin-top: 6px; }
-.masthead .sub { color: var(--muted); margin-top: 6px; font-size: 1rem; }
+.masthead { padding: 4px 0 16px; margin-bottom: 8px; }
+.masthead .kicker { font-family: var(--sans); font-size: .74rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--burgundy); }
+.masthead .title { font-family: var(--serif); font-size: 2.8rem; font-weight: 600; color: var(--ink); line-height: 1.1; margin-top: 6px; }
+.masthead .sub { font-family: var(--sans); color: var(--muted); margin-top: 6px; font-size: 1rem; }
 
-/* ---------- section headers with numbered markers ---------- */
-.section { display: flex; align-items: center; gap: 14px; margin: 30px 0 14px; }
-.section .num { color: #FFFFFF; font-weight: 800; font-size: .8rem; border-radius: 10px; padding: 6px 9px; letter-spacing: .04em; }
-.section .s-title { font-size: 1.25rem; font-weight: 800; color: var(--ink); line-height: 1.2; }
-.section .s-sub { font-size: .88rem; color: var(--muted); }
+/* ---------- section headers with numbered circles ---------- */
+.section { display: flex; align-items: center; gap: 14px; margin: 32px 0 12px; flex-wrap: wrap; }
+.section .num { background: var(--forest); color: #FFFFFF; font-family: var(--sans); font-weight: 800; font-size: .78rem;
+                width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.section .s-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; color: var(--ink); line-height: 1.1; }
+.section .s-sub { font-family: var(--sans); font-size: .88rem; color: var(--muted); }
 
-/* ---------- dark headline panel ---------- */
-.panel { border-radius: 26px; padding: 28px 32px; color: #FFFFFF; display: flex; flex-wrap: wrap;
-         gap: 26px; justify-content: space-between; align-items: center; margin-top: 18px; }
-.panel.indigo { background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 100%); }
-.panel.teal   { background: linear-gradient(135deg, #073B37 0%, #0F766E 100%); }
-.panel .p-kicker { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
-.panel .p-big { font-family: 'DM Serif Display', serif; font-size: 3.6rem; line-height: 1; margin: 8px 0 12px; }
-.panel .p-desc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .95rem; opacity: .92; }
+/* ---------- headline panel ---------- */
+.panel { background: #F1F4EE; border: 1px solid #E1E8DD; border-radius: 8px; padding: 28px 32px; color: var(--ink);
+         display: flex; flex-wrap: wrap; gap: 26px; justify-content: space-between; align-items: center; margin-top: 18px; }
+.panel.alt { background: #F7F1E4; border-color: #EDE3CC; }
+.panel .p-kicker { font-family: var(--sans); font-size: .76rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.panel .p-big { font-family: var(--serif); font-size: 3.7rem; font-weight: 600; line-height: 1; margin: 8px 0 12px; }
+.panel .p-desc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--sans); font-size: .95rem; color: #3E4740; }
 .panel .p-stats { display: flex; gap: 14px; flex-wrap: wrap; }
-.panel .p-stat { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14);
-                 border-radius: 18px; padding: 14px 20px; min-width: 200px; }
-.panel .p-stat .k { font-size: .78rem; opacity: .75; font-weight: 600; }
-.panel .p-stat .v { font-size: 1.6rem; font-weight: 800; margin-top: 2px; }
-.panel .p-stat .d { font-size: .82rem; opacity: .8; margin-top: 2px; }
+.panel .p-stat { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px; min-width: 200px; font-family: var(--sans); }
+.panel .p-stat .k { font-size: .8rem; color: var(--muted); }
+.panel .p-stat .v { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; margin-top: 2px; color: var(--ink); }
+.panel .p-stat .d { font-size: .8rem; color: var(--muted); margin-top: 2px; }
 
 /* ---------- pills ---------- */
 .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px;
-         font-size: .8rem; font-weight: 800; white-space: nowrap; }
-.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.badge.good { background: #DDF6F1; color: #0B6B60; }
-.badge.bad  { background: #FDE3DD; color: #A8321F; }
-.badge.warn { background: #FCEFD3; color: #8A5A05; }
-.badge.info { background: #E9E8FD; color: #3F3FB0; }
+         font-family: var(--sans); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.good { background: #E3EEE6; color: #24493F; }
+.badge.bad  { background: #F5E1E3; color: #7A2630; }
+.badge.warn { background: #F5E8C8; color: #6B4A0C; }
+.badge.info { background: #E6EBF0; color: #3E5670; }
 
 /* ---------- gauge cards ---------- */
-.gauge-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 22px; padding: 22px 24px; }
+.gauge-card { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--forest); border-radius: 8px; padding: 20px 24px; }
+.gauge-card.alt { border-top-color: var(--burgundy); }
 .gauge-card .g-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.gauge-card .g-label { font-size: .85rem; font-weight: 700; color: var(--muted); }
-.gauge-card .g-value { font-size: 2.4rem; font-weight: 800; color: var(--ink); line-height: 1.1; margin-top: 4px; }
+.gauge-card .g-label { font-family: var(--sans); font-size: .85rem; font-weight: 600; color: var(--muted); }
+.gauge-card .g-value { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; color: var(--ink); line-height: 1.1; margin-top: 4px; }
 .track { position: relative; height: 12px; margin: 22px 0 6px; }
 .track .bands { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; display: flex; }
 .track .marker { position: absolute; top: -7px; width: 6px; height: 26px; background: var(--ink);
-                 border: 2px solid #FFFFFF; border-radius: 6px; transform: translateX(-50%); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-.scale { position: relative; height: 34px; font-size: .74rem; color: var(--muted); }
-.scale .tick { position: absolute; top: 0; transform: translateX(-50%); font-weight: 700; }
+                 border: 2px solid #FFFFFF; border-radius: 5px; transform: translateX(-50%); }
+.scale { position: relative; height: 34px; font-family: var(--sans); font-size: .74rem; color: var(--muted); }
+.scale .tick { position: absolute; top: 0; transform: translateX(-50%); font-weight: 600; }
 .scale .zone { position: absolute; top: 16px; transform: translateX(-50%); white-space: nowrap; }
 
-/* ---------- verdict block ---------- */
-.verdict { border-radius: 26px; padding: 26px 30px; color: #FFFFFF; display: flex; flex-wrap: wrap; gap: 22px 30px; align-items: center; }
-.verdict.good { background: #0F766E; }
-.verdict.bad  { background: #B4232C; }
-.verdict.warn { background: #B7791F; }
-.verdict .v-k { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-.verdict .v-call { font-family: 'DM Serif Display', serif; font-size: 4rem; line-height: 1; margin-top: 4px; }
-.verdict .v-rows { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.verdict .v-row { background: rgba(255,255,255,.15); border-radius: 16px; padding: 12px 16px; }
-.verdict .v-row .k { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
-.verdict .v-row .v { font-size: 1.1rem; font-weight: 800; margin-top: 2px; }
-.verdict .v-reason { flex-basis: 100%; border-top: 1px solid rgba(255,255,255,.25); padding-top: 14px; font-size: .95rem; }
+/* ---------- verdict scoreboard (Option B) ---------- */
+.verdict { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--tint); }
+.verdict.good { --tint: #EEF5EF; --stripe: #2F5D50; --call: #2F5D50; }
+.verdict.bad  { --tint: #F8ECEC; --stripe: #8C2F39; --call: #8C2F39; }
+.verdict.warn { --tint: #FDF8EC; --stripe: #C99A3B; --call: #6B4A0C; }
+.verdict .v-top { display: flex; flex-wrap: wrap; border-left: 8px solid var(--stripe); }
+.verdict .v-left { padding: 20px 26px; min-width: 200px; border-right: 1px solid var(--line); }
+.verdict .v-col { flex: 1; min-width: 150px; padding: 20px 22px; border-right: 1px solid var(--line); }
+.verdict .v-col:last-child { border-right: none; }
+.verdict .kk { font-family: var(--sans); font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.verdict .v-call { font-family: var(--serif); font-size: 2rem; font-weight: 600; color: var(--call); margin-top: 4px; }
+.verdict .v { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; color: var(--ink); margin-top: 6px; }
+.verdict .v-foot { border-left: 8px solid var(--stripe); border-top: 1px solid var(--line); padding: 13px 26px;
+                   font-family: var(--sans); font-size: .92rem; color: var(--muted); }
+.verdict .v-foot b { color: var(--ink); }
 
 /* ---------- head-to-head scorecard ---------- */
-.h2h { width: 100%; border-collapse: separate; border-spacing: 0; background: #FFFFFF;
-       border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
-.h2h th { text-align: left; font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-          color: var(--muted); padding: 14px 22px; background: #F6F5FB; border: none; }
-.h2h td { padding: 16px 22px; border: none; border-top: 1px solid var(--line); font-size: 1.25rem; font-weight: 800; color: var(--ink); }
-.h2h td.metric { font-size: .95rem; font-weight: 700; }
-.h2h td.metric span { display: block; font-size: .78rem; font-weight: 500; color: var(--muted); }
-.h2h td.win { background: #E6F6F2; color: #0B6B60; }
-.h2h .tag { font-size: .68rem; font-weight: 800; background: #0F9D8A; color: #FFFFFF; border-radius: 999px;
-            padding: 3px 9px; margin-left: 10px; vertical-align: middle; letter-spacing: .04em; }
+.h2h { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--paper);
+       border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.h2h th { text-align: left; font-family: var(--sans); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+          color: var(--muted); padding: 13px 22px; background: #F7F4EC; border: none; }
+.h2h td { padding: 15px 22px; border: none; border-top: 1px solid var(--line); font-family: var(--serif); font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+.h2h td.metric { font-family: var(--sans); font-size: .95rem; font-weight: 600; }
+.h2h td.metric span { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
+.h2h td.win { background: #EEF5EF; color: #24493F; }
+.h2h .tag { font-family: var(--sans); font-size: .66rem; font-weight: 800; background: var(--forest); color: #FFFFFF; border-radius: 999px;
+            padding: 3px 9px; margin-left: 10px; vertical-align: middle; letter-spacing: .06em; }
 
-/* ---------- portfolio mix bar ---------- */
-.mix-wrap { background: #FFFFFF; border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; }
-.mix { display: flex; height: 46px; border-radius: 14px; overflow: hidden; }
-.mix .seg { display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 800; font-size: .85rem; }
-.mix-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: .85rem; color: var(--muted); }
-.mix-legend b { color: var(--ink); }
-.mix-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: middle; }
+/* ---------- portfolio mix: one card per holding ---------- */
+.holdings { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.holding { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.holding .h-k { font-family: var(--sans); font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.holding .h-t { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; color: var(--ink); margin-top: 6px; line-height: 1.1; }
+.holding .h-n { font-family: var(--sans); font-size: .78rem; color: var(--muted); min-height: 1.1em; }
+.holding .h-w { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-family: var(--sans); font-size: .78rem; color: var(--muted); }
+.holding .h-w b { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; color: var(--forest); }
+.holding .h-bar { height: 6px; background: #EFEBE2; border-radius: 9px; margin-top: 6px; overflow: hidden; }
+.holding .h-bar div { height: 100%; background: var(--forest); border-radius: 9px; }
 
 /* ---------- insight cards ---------- */
-.insight { background: #FFFFFF; border: 1px solid var(--line); border-top: 6px solid; border-radius: 20px; padding: 18px 20px; min-height: 150px; }
-.insight.good { border-top-color: #0F9D8A; }
-.insight.bad  { border-top-color: #F0705A; }
-.insight.warn { border-top-color: #E9A23B; }
-.insight .i-k { font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.insight .i-head { font-size: 1.2rem; font-weight: 800; color: var(--ink); margin: 6px 0; }
-.insight .i-body { font-size: .92rem; color: #46435E; }
-.overall { border-radius: 18px; padding: 18px 22px; font-weight: 700; font-size: 1rem; margin-top: 16px; }
-.overall.good { background: #E6F6F2; color: #0B6B60; }
-.overall.warn { background: #FCF1DA; color: #8A5A05; }
-.overall.bad  { background: #FDE6E1; color: #A8321F; }
+.insight { background: var(--paper); border: 1px solid var(--line); border-top: 3px solid; border-radius: 8px; padding: 18px 20px; min-height: 150px; }
+.insight.good { border-top-color: var(--forest); }
+.insight.bad  { border-top-color: var(--burgundy); }
+.insight.warn { border-top-color: var(--gold); }
+.insight .i-k { font-family: var(--sans); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.insight .i-head { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; color: var(--ink); margin: 6px 0; }
+.insight .i-body { font-family: var(--sans); font-size: .92rem; color: #4A4D47; }
+.overall { border-radius: 8px; padding: 16px 22px; font-family: var(--sans); font-weight: 600; font-size: 1rem; margin-top: 16px; border: 1px solid; }
+.overall.good { background: #EEF5EF; color: #24493F; border-color: #D3E4D8; }
+.overall.warn { background: #FDF8EC; color: #6B4A0C; border-color: #F0E2BE; }
+.overall.bad  { background: #F8ECEC; color: #7A2630; border-color: #EDD3D3; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -196,13 +202,13 @@ def badge(text: str, kind: str) -> str:
     return f'<span class="badge {kind}">{text}</span>'
 
 
-def section(num: str, title: str, subtitle: str, accent: str) -> str:
+def section(num: str, title: str, subtitle: str) -> str:
     """Numbered section header."""
-    return (f'<div class="section"><span class="num" style="background:{accent}">{num}</span>'
-            f'<div><div class="s-title">{title}</div><div class="s-sub">{subtitle}</div></div></div>')
+    return (f'<div class="section"><span class="num">{num}</span>'
+            f'<span class="s-title">{title}</span><span class="s-sub">{subtitle}</span></div>')
 
 
-def gauge_card(label, value_text, status_html, value, max_value, bands, ticks):
+def gauge_card(label, value_text, status_html, value, max_value, bands, ticks, alt_color=False):
     """Card with a big number and a colored scale showing where the value sits.
 
     bands: list of (start, end, color, zone name)
@@ -221,7 +227,7 @@ def gauge_card(label, value_text, status_html, value, max_value, bands, ticks):
         for start, end, _, name in bands
     )
     return f"""
-<div class="gauge-card">
+<div class="gauge-card{' alt' if alt_color else ''}">
   <div class="g-head">
     <div><div class="g-label">{label}</div><div class="g-value">{value_text}</div></div>
     {status_html}
@@ -232,13 +238,13 @@ def gauge_card(label, value_text, status_html, value, max_value, bands, ticks):
 
 
 def finish(chart):
-    """Shared chart styling: soft grid, muted labels, no outer border."""
-    font = "Plus Jakarta Sans"
+    """Shared chart styling: white background, soft grid, muted labels."""
+    font = "Inter"
     return (
         chart.configure(background="#FFFFFF", padding={"left": 16, "right": 22, "top": 14, "bottom": 10})
-        .configure_axis(labelColor="#6E6B85", titleColor="#6E6B85", gridColor="#EFEDF5",
-                             domain=False, tickColor="#EFEDF5", labelFont=font, titleFont=font)
-        .configure_legend(labelFont=font, labelColor="#1F1D36", symbolType="circle")
+        .configure_axis(labelColor="#6F6E66", titleColor="#6F6E66", gridColor="#EFEBE2",
+                        domain=False, tickColor="#EFEBE2", labelFont=font, titleFont=font)
+        .configure_legend(labelFont=font, labelColor=INK, symbolType="circle")
         .configure_view(strokeWidth=0)
     )
 
@@ -252,6 +258,7 @@ TREND_TEXT = {
 RSI_KIND = {"Overbought": "warn", "Oversold": "warn", "Neutral": "info"}
 VOL_KIND = {"High": "bad", "Medium": "warn", "Low": "good"}
 CALL_KIND = {"Buy": "good", "Sell": "bad", "Hold": "warn"}
+GAUGE_BANDS = ("#D3E4D8", "#ECE7DC", "#EDD3D3")  # calm, neutral, caution
 
 # ---------------------------------------------------------------------------
 # DATA DOWNLOAD
@@ -282,29 +289,43 @@ def get_closes(tickers: list, period: str):
     return closes, failed
 
 
-def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list):
-    """Line chart with hover tooltips. Each column of 'data' becomes one line."""
+def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, shade_first: bool = False):
+    """Line chart with hover tooltips. Each column of 'data' becomes one line.
+
+    shade_first adds a soft shaded area under the first line.
+    """
     long = (
         data.reset_index(names="Date")
         .melt("Date", var_name="Series", value_name="Value")
         .dropna()
     )
-    chart = (
-        alt.Chart(long)
-        .mark_line(strokeWidth=2.5)
-        .encode(
-            x=alt.X("Date:T", title=None),
-            y=alt.Y("Value:Q", title=y_title, scale=alt.Scale(zero=False),
-                    axis=alt.Axis(format=y_format)),
-            color=alt.Color("Series:N",
-                            scale=alt.Scale(domain=list(data.columns), range=colors),
-                            legend=alt.Legend(orient="top", title=None)),
-            tooltip=[alt.Tooltip("Date:T"), "Series:N",
-                     alt.Tooltip("Value:Q", format=y_format)],
-        )
-        .properties(height=330)
+    # Fix the y-axis range to the data so the shaded area does not stretch the chart down to zero
+    low, high = long["Value"].min(), long["Value"].max()
+    pad = (high - low) * 0.06
+    y_scale = alt.Scale(domain=[low - pad, high + pad], nice=False)
+    base = alt.Chart(long).encode(x=alt.X("Date:T", title=None))
+    lines = base.mark_line(strokeWidth=2.4).encode(
+        y=alt.Y("Value:Q", title=y_title, scale=y_scale, axis=alt.Axis(format=y_format)),
+        color=alt.Color("Series:N", scale=alt.Scale(domain=list(data.columns), range=colors),
+                        legend=alt.Legend(orient="top", title=None)),
+        tooltip=[alt.Tooltip("Date:T"), "Series:N", alt.Tooltip("Value:Q", format=y_format)],
     )
-    return finish(chart)
+    chart = lines
+    if shade_first:
+        first = data.columns[0]
+        area = (
+            base.transform_filter(alt.datum.Series == first)
+            .mark_area(
+                clip=True, opacity=0.9,
+                color=alt.Gradient(gradient="linear", x1=1, x2=1, y1=1, y2=0,
+                                   stops=[alt.GradientStop(color="#FFFFFF", offset=0),
+                                          alt.GradientStop(color="#D3E4D8", offset=1)]),
+            )
+            .transform_calculate(floor=str(low - pad))
+            .encode(y=alt.Y("Value:Q", scale=y_scale), y2="floor:Q")
+        )
+        chart = alt.layer(area, lines)
+    return finish(chart.properties(height=330))
 
 
 # ---------------------------------------------------------------------------
@@ -408,7 +429,7 @@ def stock_tab(ticker: str):
 
     # Headline panel
     show(f"""
-<div class="panel indigo">
+<div class="panel">
   <div>
     <div class="p-kicker">{ticker} &middot; latest close</div>
     <div class="p-big">${current:,.2f}</div>
@@ -423,37 +444,37 @@ def stock_tab(ticker: str):
 </div>""")
 
     # 01 Trend chart
-    show(section("01", "Trend", "Closing price with the 20-day and 50-day moving averages, last 6 months", INDIGO))
+    show(section("01", "Trend", "Closing price with the 20-day and 50-day moving averages, last 6 months"))
     chart_data = pd.DataFrame({"Close": price, "20-day MA": ma20, "50-day MA": ma50})
-    st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", [NAVY, AMBER, TEAL]))
+    st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", [INK, BURGUNDY, FOREST], shade_first=True))
 
     # 02 Momentum and risk gauges
-    show(section("02", "Momentum and risk", "How stretched the price is, and how much it swings", INDIGO))
+    show(section("02", "Momentum and risk", "How stretched the price is, and how much it swings"))
     g1, g2 = st.columns(2, gap="medium")
     show(gauge_card(
         "RSI (14-day momentum)", f"{rsi_now:.1f}", badge(rsi_result, RSI_KIND[rsi_result]),
         rsi_now, 100,
-        [(0, 30, "#BFE8DF", "Oversold"), (30, 70, "#DCDAF7", "Neutral"), (70, 100, "#F9C9BE", "Overbought")],
+        [(0, 30, GAUGE_BANDS[0], "Oversold"), (30, 70, GAUGE_BANDS[1], "Neutral"), (70, 100, GAUGE_BANDS[2], "Overbought")],
         [0, 30, 70, 100],
     ), g1)
     show(gauge_card(
         "Volatility (20-day, annualized)", f"{vol_now:.1%}", badge(f"{vol_result} risk", VOL_KIND[vol_result]),
         vol_now * 100, 60,
-        [(0, 25, "#BFE8DF", "Low"), (25, 40, "#F7DFA9", "Medium"), (40, 60, "#F9C9BE", "High")],
-        [0, 25, 40, 60],
+        [(0, 25, GAUGE_BANDS[0], "Low"), (25, 40, GAUGE_BANDS[1], "Medium"), (40, 60, GAUGE_BANDS[2], "High")],
+        [0, 25, 40, 60], alt_color=True,
     ), g2)
 
-    # 03 Verdict
-    show(section("03", "Verdict", "Buy, Sell or Hold from the combined signals", INDIGO))
+    # 03 Verdict scoreboard
+    show(section("03", "Verdict", "Buy, Sell or Hold from the combined signals"))
     show(f"""
 <div class="verdict {CALL_KIND[call]}">
-  <div><div class="v-k">Recommendation</div><div class="v-call">{call}</div></div>
-  <div class="v-rows">
-    <div class="v-row"><div class="k">Trend</div><div class="v">{trend}</div></div>
-    <div class="v-row"><div class="k">RSI</div><div class="v">{rsi_now:.1f} &middot; {rsi_result}</div></div>
-    <div class="v-row"><div class="k">Volatility</div><div class="v">{vol_now:.1%} &middot; {vol_result}</div></div>
+  <div class="v-top">
+    <div class="v-left"><div class="kk">Recommendation</div><div class="v-call">{call}</div></div>
+    <div class="v-col"><div class="kk">Trend</div><div class="v">{trend}</div></div>
+    <div class="v-col"><div class="kk">RSI</div><div class="v">{rsi_now:.1f} &middot; {rsi_result}</div></div>
+    <div class="v-col"><div class="kk">Volatility</div><div class="v">{vol_now:.1%} &middot; {vol_result}</div></div>
   </div>
-  <div class="v-reason">The signals point to <b>{call.lower()}</b> because {reason}.</div>
+  <div class="v-foot">The signals point to <b>{call.lower()}</b> because {reason}.</div>
 </div>""")
 
     st.write("")
@@ -539,10 +560,10 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 
     # Headline panel
     show(f"""
-<div class="panel teal">
+<div class="panel alt">
   <div>
     <div class="p-kicker">Portfolio vs. {benchmark} &middot; past 12 months</div>
-    <div class="p-big">{relative:+.2%}</div>
+    <div class="p-big" style="color:{FOREST if beat else BURGUNDY}">{relative:+.2%}</div>
     <div class="p-desc">{badge("Beat the market", "good") if beat else badge("Trailed the market", "bad")}
       <span>Difference in total return between the portfolio and {benchmark}.</span></div>
   </div>
@@ -555,19 +576,18 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 </div>""")
 
     # 01 Portfolio mix (shows the inputs)
-    show(section("01", "Portfolio mix", f"Weights used for each stock. Benchmark: {benchmark}. Risk-free rate: {risk_free:.2%}.", TEAL))
-    segs = "".join(
-        f'<div class="seg" style="width:{wt * 100}%;background:{MIX_COLORS[i]}">{f"{wt:.0%}" if wt >= 0.08 else ""}</div>'
-        for i, wt in enumerate(weights) if wt > 0
+    show(section("01", "Portfolio mix", f"Weights used for each stock. Benchmark: {benchmark}. Risk-free rate: {risk_free:.2%}."))
+    cards = "".join(
+        f"""<div class="holding"><div class="h-k">Holding {i}</div><div class="h-t">{t}</div>
+<div class="h-n">{COMPANY_NAMES.get(t, "")}</div>
+<div class="h-w"><span>Weight</span><b>{wt:.0%}</b></div>
+<div class="h-bar"><div style="width:{wt * 100}%"></div></div></div>"""
+        for i, (t, wt) in enumerate(zip(tickers, weights), start=1)
     )
-    legend = "".join(
-        f'<span><span class="dot" style="background:{MIX_COLORS[i]}"></span><b>{t}</b> {wt:.0%}</span>'
-        for i, (t, wt) in enumerate(zip(tickers, weights))
-    )
-    show(f'<div class="mix-wrap"><div class="mix">{segs}</div><div class="mix-legend">{legend}</div></div>')
+    show(f'<div class="holdings">{cards}</div>')
 
     # 02 Head-to-head scorecard
-    show(section("02", "Head-to-head", "The portfolio against the benchmark on return, risk and risk-adjusted return", TEAL))
+    show(section("02", "Head-to-head", "The portfolio against the benchmark on return, risk and risk-adjusted return"))
 
     def cell(text, wins):
         return f'<td class="win">{text}<span class="tag">BETTER</span></td>' if wins else f"<td>{text}</td>"
@@ -587,26 +607,26 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 </table>""")
 
     # 03 Charts
-    show(section("03", "Performance over time", "How $1 grew, and how each holding did over the year", TEAL))
+    show(section("03", "Performance over time", "How $1 grew, and how each holding did over the year"))
     left, right = st.columns([3, 2], gap="medium")
     with left:
         growth = pd.DataFrame({
             "Portfolio": (1 + port_returns).cumprod(),
             bench_label: (1 + bench_returns).cumprod(),
         })
-        st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [TEAL, CORAL]))
+        st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY]))
     with right:
         bar_data = table["Total return"].rename_axis("Holding").reset_index()
         bar_data["Type"] = ["Stock"] * len(tickers) + ["Portfolio", "Benchmark"]
         bars = (
             alt.Chart(bar_data)
-            .mark_bar(cornerRadiusEnd=6)
+            .mark_bar(cornerRadiusEnd=3)
             .encode(
                 y=alt.Y("Holding:N", sort=list(bar_data["Holding"]), title=None),
                 x=alt.X("Total return:Q", title="Total return", axis=alt.Axis(format="%")),
                 color=alt.Color("Type:N",
                                 scale=alt.Scale(domain=["Stock", "Portfolio", "Benchmark"],
-                                                range=["#B9DED7", TEAL, CORAL]),
+                                                range=["#C9D8CE", FOREST, BURGUNDY]),
                                 legend=alt.Legend(orient="top", title=None)),
                 tooltip=["Holding", alt.Tooltip("Total return:Q", format=".2%")],
             )
@@ -615,18 +635,18 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
         st.altair_chart(finish(bars))
 
     # 04 Holdings table
-    show(section("04", "Holding by holding", "Return, risk and Sharpe ratio for every stock, the portfolio and the benchmark", TEAL))
+    show(section("04", "Holding by holding", "Return, risk and Sharpe ratio for every stock, the portfolio and the benchmark"))
     display = table.rename_axis("Holding").reset_index()
 
     def highlight(row):
         if row["Holding"] == "Portfolio":
-            return ["background-color: #E6F6F2; font-weight: 700"] * len(row)
+            return ["background-color: #EEF5EF; font-weight: 700"] * len(row)
         if row["Holding"] == bench_label:
-            return ["background-color: #FDECE7; font-weight: 700"] * len(row)
+            return ["background-color: #F8ECEC; font-weight: 700"] * len(row)
         return [""] * len(row)
 
     def red_if_negative(value):
-        return "color: #A8321F" if isinstance(value, float) and value < 0 else ""
+        return f"color: {BURGUNDY}" if isinstance(value, float) and value < 0 else ""
 
     styled = (
         display.style
@@ -642,7 +662,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     st.dataframe(styled, hide_index=True)
 
     # 05 Interpretation
-    show(section("05", "What it means", "Plain-English reading of the results", TEAL))
+    show(section("05", "What it means", "Plain-English reading of the results"))
     i1, i2, i3 = st.columns(3, gap="medium")
     show(f"""<div class="insight {'good' if beat else 'bad'}"><div class="i-k">Return</div>
 <div class="i-head">{'Beat' if beat else 'Trailed'} the market</div>
