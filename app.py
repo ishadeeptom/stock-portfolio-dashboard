@@ -68,15 +68,49 @@ st.markdown(
 .stApp h1, .stApp h2, .stApp h3 { font-family: var(--serif); font-weight: 600; color: var(--ink); }
 .block-container { padding-top: 2.2rem; max-width: 1280px; }
 
-/* ---------- sidebar: light linen panel ---------- */
-[data-testid="stSidebar"] { background: #F3F0E8; border-right: 1px solid var(--line); }
-[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { font-family: var(--serif); font-weight: 600; }
+/* ---------- always light: keep the design readable even if the viewer uses dark mode ---------- */
+.stApp, [data-testid="stHeader"] { background: var(--bg) !important; color: var(--ink); }
+.stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4 { color: var(--ink); }
+.stApp [data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
+.stApp [data-testid="stWidgetLabel"] p { color: var(--ink) !important; }
+.stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp input {
+  background: #FFFFFF !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important;
+  border-color: #C9D8CE !important; }
+.stApp [data-testid="stNumberInput"] button { background: #FFFFFF !important; color: var(--ink) !important; }
+.stApp [data-testid="stExpander"] details { background: var(--paper); border-color: var(--line); }
+.stApp [data-testid="stExpander"] summary p { color: var(--ink) !important; }
+[data-testid="stHeader"] button, [data-testid="stHeader"] a, [data-testid="stHeader"] span { color: var(--ink) !important; }
+
+.stApp [data-baseweb="input"] { border: 1px solid #C9D8CE !important; border-radius: 8px; }
+
+/* ---------- sidebar: deep forest with a gold rule across the top ---------- */
+[data-testid="stSidebar"] { background: #1F3A33 !important; border-top: 6px solid #C99A3B; border-right: none; }
+[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {
+  font-family: var(--serif); font-weight: 700; color: #FFFFFF !important; }
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { color: #D9E2DC !important; font-weight: 600; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #A9BDB4 !important; }
 [data-testid="stSidebar"] [data-baseweb="input"], [data-testid="stSidebar"] [data-baseweb="base-input"],
-[data-testid="stSidebar"] input { background: #FFFFFF !important; }
+[data-testid="stSidebar"] input {
+  background: #2A4A42 !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #3A5F55 !important; font-weight: 600; }
+[data-testid="stSidebar"] [data-testid="stNumberInput"] button { background: #2A4A42 !important; color: #FFFFFF !important; }
+[data-testid="stSidebar"] [data-baseweb="input"],
+[data-testid="stSidebar"] [data-testid="stTextInputRootElement"],
+[data-testid="stSidebar"] [data-testid="stNumberInputContainer"] {
+  background: #2A4A42 !important; border: 1px solid #3A5F55 !important; }
+[data-testid="stSidebar"] [data-baseweb="input"] *, [data-testid="stSidebar"] [data-testid="stNumberInputContainer"] {
+  border-color: #3A5F55 !important; }
+[data-testid="stSidebar"] button, [data-testid="stSidebar"] svg { color: #D9E2DC !important; }
+.side-kicker { font-family: var(--sans); font-size: .68rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #E3C27A; }
+.side-title { font-family: var(--serif); font-size: 1.9rem; font-weight: 700; color: #FFFFFF; line-height: 1.1; margin-top: 2px; }
+.side-rule { height: 2px; width: 40px; background: #E3C27A; margin: 10px 0 6px; }
+.wt { border-radius: 8px; padding: 11px 14px; font-family: var(--sans); font-weight: 800; font-size: .9rem; margin: 10px 0 12px; }
+.wt.ok { background: #E3C27A; color: #1F3A33; }
+.wt.bad { background: #F5D0D0; color: #7A2630; }
 
 /* ---------- tabs: underline in forest green ---------- */
-.stTabs [data-baseweb="tab"] p, .stTabs [role="tab"] p { font-weight: 700; font-size: .95rem; }
-.stTabs [aria-selected="true"] p { color: var(--ink); }
+.stTabs [data-baseweb="tab"] p, .stTabs [role="tab"] p { font-weight: 700; font-size: .95rem; color: var(--muted) !important; }
+.stTabs [aria-selected="true"] p { color: var(--ink) !important; }
 .stTabs [data-baseweb="tab-highlight"] { background-color: var(--forest) !important; }
 .stTabs .react-aria-SelectionIndicator { background-color: var(--forest) !important; }
 
@@ -322,7 +356,7 @@ def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, sh
                                           alt.GradientStop(color="#D3E4D8", offset=1)]),
             )
             .transform_calculate(floor=str(low - pad))
-            .encode(y=alt.Y("Value:Q", scale=y_scale), y2="floor:Q")
+            .encode(y=alt.Y("Value:Q", scale=y_scale), y2="floor:Q", tooltip=alt.value(None))
         )
         chart = alt.layer(area, lines)
     return finish(chart.properties(height=330))
@@ -717,7 +751,7 @@ show("""
 default_portfolio = [("AAPL", 0.20), ("MSFT", 0.20), ("JPM", 0.20), ("JNJ", 0.20), ("XOM", 0.20)]
 
 with st.sidebar:
-    st.header("Controls")
+    show('<div class="side-kicker">Dashboard inputs</div><div class="side-title">Controls</div><div class="side-rule"></div>')
     st.caption("Change any input and the dashboard updates.")
     stock_ticker = clean_ticker(st.text_input("Stock ticker (Part 1)", "AAPL"))
     benchmark = clean_ticker(st.text_input("Benchmark ticker", "SPY"))
@@ -735,9 +769,9 @@ with st.sidebar:
 
     total_weight = sum(weights)
     if abs(total_weight - 1) <= 0.001:
-        st.success(f"Total weight: {total_weight:.2f}")
+        show(f'<div class="wt ok">Total weight: {total_weight:.2f}</div>')
     else:
-        st.error(f"Total weight: {total_weight:.2f} (must be 1.00)")
+        show(f'<div class="wt bad">Total weight: {total_weight:.2f} (must be 1.00)</div>')
 
     risk_free = st.number_input(
         "Annual risk-free rate", min_value=0.0, max_value=0.20,
