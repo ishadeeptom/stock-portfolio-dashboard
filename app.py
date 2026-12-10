@@ -349,6 +349,49 @@ st.markdown(
 [data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] button, [data-testid="stSidebar"] [data-testid="stTooltipIcon"] button { background: transparent !important; }
 .h2h td.adv { font-size: 1.05rem; }
 .h2h td.adv.good { color: #2F5D50; } .h2h td.adv.bad { color: #8C2F39; }
+
+[data-testid="stSidebar"] [data-baseweb="select"] > div { background: #2A4A42 !important; border-color: #3A5F55 !important; color: #FFFFFF !important; }
+[data-testid="stSidebar"] [data-baseweb="select"] * { color: #FFFFFF !important; fill: #E3C27A; }
+[data-testid="stSidebar"] [data-baseweb="select"] div { background-color: #2A4A42 !important; }
+[data-testid="stSidebar"] [data-baseweb="select"] svg { color: #E3C27A !important; fill: #E3C27A !important; }
+
+[data-testid="stSidebar"] [data-testid="stSelectbox"] .react-aria-ComboBox div,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] input { background-color: #2A4A42 !important; color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important; border-color: #3A5F55 !important; }
+[data-testid="stSidebar"] [data-testid="stSelectbox"] button svg { color: #E3C27A !important; }
+
+/* chart toolbar: when a chart is switched to its data table, keep "Show chart" visible so you can switch back */
+[data-testid="stElementToolbar"]:has(button[aria-label="Show chart"]) { opacity: 1 !important; visibility: visible !important; z-index: 5; }
+[data-testid="stElementToolbar"] button[aria-label="Show chart"] { background: #1F3A33 !important; color: #FFFFFF !important; border-radius: 6px; }
+[data-testid="stElementToolbar"] button[aria-label="Show chart"] * { color: #FFFFFF !important; }
+[data-testid="stElementContainer"]:has([data-testid="stVegaLiteChart"]), [data-testid="stElementContainer"]:has([data-testid="stArrowVegaLiteChart"]) { overflow: visible !important; }
+
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {
+  width: 100%; background: #E3C27A !important; color: #1F3A33 !important; border: none !important; border-radius: 8px;
+  padding: 12px 0; font-weight: 800; box-shadow: 0 2px 0 #B8964F; transition: background-color .15s ease, transform .08s ease; }
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] p { color: #1F3A33 !important; font-weight: 800; font-size: 1rem; }
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]:hover { background: #EDCF8E !important; }
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]:active { background: #C9A55A !important; transform: translateY(2px); box-shadow: none; }
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="secondary"] {
+  background: transparent !important; border: 1px solid #3A5F55 !important; color: #E3C27A !important; border-radius: 8px; }
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="secondary"] p { color: #E3C27A !important; font-weight: 700; }
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="secondary"]:hover { background: #2A4A42 !important; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox div,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] div,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] input { background-color: #2A4A42 !important; color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important; border-color: #3A5F55 !important; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="tag"], [data-testid="stSidebar"] [data-testid="stMultiSelect"] [role="row"] span[class*="Tag"] {
+  background-color: #E3C27A !important; color: #1F3A33 !important; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="tag"] * { color: #1F3A33 !important; background: transparent !important; }
+.side-hold { font-family: var(--sans); line-height: 1.15; }
+.side-hold b { color: #FFFFFF; font-size: .95rem; display: block; }
+.side-hold span { color: #B9CBC3; font-size: .75rem; }
+
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [role="group"] > span { background-color: #E3C27A !important; color: #1F3A33 !important; border-radius: 6px; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [role="group"] > span * { color: #1F3A33 !important; background: transparent !important;
+  -webkit-text-fill-color: #1F3A33 !important; font-weight: 700; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div > div { max-height: none !important; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -451,10 +494,20 @@ def download_closes(tickers: tuple, start: str, end: str) -> pd.DataFrame:
     return closes
 
 
+# Selectable analysis periods. The assignment uses 6 months (stock) and 1 year (portfolio).
+PERIODS = {
+    "3 months": pd.DateOffset(months=3), "6 months": pd.DateOffset(months=6),
+    "1 year": pd.DateOffset(years=1), "2 years": pd.DateOffset(years=2),
+    "3 years": pd.DateOffset(years=3), "5 years": pd.DateOffset(years=5),
+}
+STOCK_PERIODS = ["3 months", "6 months", "1 year", "2 years", "5 years"]
+PORTFOLIO_PERIODS = ["6 months", "1 year", "2 years", "3 years", "5 years"]
+
+
 def get_closes(tickers: list, period: str):
-    """Return (prices, failed) for '6mo' or '1y'. 'failed' lists tickers with no usable data."""
+    """Return (prices, failed) for a period such as '6 months'. 'failed' lists tickers with no usable data."""
     end = data_cutoff()
-    start = end - (pd.DateOffset(months=6) if period == "6mo" else pd.DateOffset(years=1))
+    start = end - PERIODS[period]
     closes = download_closes(tuple(tickers), start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d"))
     failed = [
         t for t in tickers
@@ -594,10 +647,10 @@ def initials(ticker: str) -> str:
     return ticker.replace("-", "")[:2]
 
 
-def stock_tab(ticker: str):
-    # Step 1-2: download 6 months of data and use the closing prices
-    with st.spinner(f"Loading 6 months of prices for {ticker}..."):
-        closes, failed = get_closes([ticker], "6mo")
+def stock_tab(ticker: str, period: str = "6 months"):
+    # Step 1-2: download the selected period (6 months for the assignment) and use the closing prices
+    with st.spinner(f"Loading {period} of prices for {ticker}..."):
+        closes, failed = get_closes([ticker], period)
     if failed:
         st.error(f"No price data found for {ticker}. Check the ticker symbol.")
         return
@@ -638,7 +691,7 @@ def stock_tab(ticker: str):
 <div class="overview">
   <div class="ov-head">
     <div class="ov-id"><div class="mono" style="font-size:{1.15 if len(ticker) <= 3 else 0.9}rem">{ticker}</div>
-      <div><div class="ov-name">{name}</div><div class="ov-sub">{ticker} &middot; 6-month analysis &middot; Latest trading date: {price.index[-1]:%b %d, %Y}</div></div></div>
+      <div><div class="ov-name">{name}</div><div class="ov-sub">{ticker} &middot; {period} analysis &middot; Latest trading date: {price.index[-1]:%b %d, %Y}</div></div></div>
     {badge(trend, TREND_KIND[trend])}
   </div>
   <div class="ov-grid">
@@ -652,7 +705,7 @@ def stock_tab(ticker: str):
 </div>""")
 
     # 01 Price & Trend Analysis
-    show(section("01", "Price &amp; Trend Analysis", "Adjusted closing price with 20-day and 50-day moving averages over 6 months"))
+    show(section("01", "Price &amp; Trend Analysis", f"Adjusted closing price with 20-day and 50-day moving averages over {period}"))
     chart_data = pd.DataFrame({"Closing price": price, "20-day MA": ma20, "50-day MA": ma50})
     st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", ["#1F3A33", "#C09A45", "#4F79A8"], shade_first=True))
 
@@ -757,7 +810,8 @@ def pp(diff: float) -> str:
     return f"{diff * 100:+.2f} pp"
 
 
-def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float, total_weight: float):
+def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float, total_weight: float,
+                  period: str = "6 months"):
     # Input checks
     problems = []
     if any(not t for t in tickers):
@@ -773,10 +827,10 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
             st.error(p)
         return
 
-    # Step 1: download 1 year of prices for the stocks and the benchmark
+    # Step 1: download the selected period (1 year for the assignment) for the stocks and the benchmark
     all_tickers = list(dict.fromkeys(tickers + [benchmark]))
-    with st.spinner("Loading 1 year of prices for the portfolio and benchmark..."):
-        closes, failed = get_closes(all_tickers, "1y")
+    with st.spinner(f"Loading {period} of prices for the portfolio and benchmark..."):
+        closes, failed = get_closes(all_tickers, period)
     if failed:
         st.error(f"No price data found for: {', '.join(failed)}. Check the ticker symbols.")
         return
@@ -812,7 +866,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 <div class="metric-wrap">
   <div class="ov-head">
     <div><div class="ov-name">Portfolio Overview</div>
-      <div class="ov-sub">1-year analysis &middot; Latest trading date: {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%} &middot; Daily rebalanced</div></div>
+      <div class="ov-sub">{period} analysis &middot; Latest trading date: {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%} &middot; Daily rebalanced</div></div>
     {badge("Outperformed benchmark", "good") if beat else badge("Underperformed benchmark", "bad")}
   </div>
   <div class="metric-grid">
@@ -877,7 +931,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 </table>""")
 
     # 02 Historical Performance: growth of $1 is the largest chart on the page
-    show(section("02", "Historical Performance", "Growth of $1 invested in the portfolio and the benchmark over 1 year"))
+    show(section("02", "Historical Performance", f"Growth of $1 invested in the portfolio and the benchmark over {period}"))
     growth = pd.DataFrame({
         "Portfolio": (1 + port_returns).cumprod(),
         bench_label: (1 + bench_returns).cumprod(),
@@ -1063,15 +1117,21 @@ show("""
 """)
 
 PAGES = {"stock": ":material/candlestick_chart: Stock Analysis", "portfolio": ":material/donut_large: Portfolio Performance"}
-nav_args = dict(options=list(PAGES), format_func=PAGES.get, default="stock", key="page", label_visibility="collapsed")
-try:
-    page = st.segmented_control("Dashboard", width="stretch", **nav_args) or "stock"
-except TypeError:  # older Streamlit versions without the width option
-    page = st.segmented_control("Dashboard", **nav_args) or "stock"
 
-# Suggested tickers fill new holding slots; five holdings is the assignment's setup
-SUGGESTED = ["AAPL", "MSFT", "JPM", "JNJ", "XOM", "NVDA", "PG", "KO", "AMZN", "V"]
+# ---------------------------------------------------------------------------
+# REMEMBERED SETTINGS
+# Every choice is kept in "saved" (survives switching pages) and in the page
+# address (survives a browser refresh), so the app never snaps back to defaults.
+# ---------------------------------------------------------------------------
+
+DEFAULTS = {
+    "page": "stock", "ticker": "AAPL", "stock_period": "6 months",
+    "holdings": ["AAPL", "MSFT", "JPM", "JNJ", "XOM"], "weights": {"AAPL": 20, "MSFT": 20, "JPM": 20, "JNJ": 20, "XOM": 20},
+    "benchmark": "SPY", "risk_free": 4.25, "portfolio_period": "6 months",
+}
+BENCHMARKS = ["SPY", "QQQ", "DIA", "IWM", "VTI", "AGG", "TLT", "GLD"]
 MIN_HOLDINGS, MAX_HOLDINGS = 2, 10
+TICKER_CHOICES = sorted(COMPANY_NAMES)
 
 
 def equal_weights(n: int) -> list:
@@ -1080,12 +1140,40 @@ def equal_weights(n: int) -> list:
     return [base + 1 if i < extra else base for i in range(n)]
 
 
-def on_count_change():
-    """When the number of holdings changes, fill new slots and split weights evenly."""
-    n = st.session_state["n_holdings"]
-    for i, w in enumerate(equal_weights(n), start=1):
-        st.session_state[f"weight_{i}"] = w
-        st.session_state.setdefault(f"ticker_{i}", SUGGESTED[i - 1])
+def load_saved() -> dict:
+    """Start from the defaults, then apply anything stored in the page address."""
+    saved = {k: (v.copy() if isinstance(v, (list, dict)) else v) for k, v in DEFAULTS.items()}
+    q = st.query_params
+    try:
+        if q.get("page") in PAGES:
+            saved["page"] = q["page"]
+        if q.get("t"):
+            saved["ticker"] = clean_ticker(q["t"])
+        if q.get("sp") in PERIODS:
+            saved["stock_period"] = q["sp"]
+        if q.get("pp") in PERIODS:
+            saved["portfolio_period"] = q["pp"]
+        if q.get("b"):
+            saved["benchmark"] = clean_ticker(q["b"])
+        if q.get("rf"):
+            saved["risk_free"] = float(q["rf"])
+        if q.get("h"):
+            pairs = [item.split(":") for item in q["h"].split(",") if item]
+            holdings = [clean_ticker(t) for t, _ in pairs][:MAX_HOLDINGS]
+            if len(holdings) >= 1:
+                saved["holdings"] = holdings
+                saved["weights"] = {clean_ticker(t): int(w) for t, w in pairs}
+    except (ValueError, KeyError):
+        pass  # a damaged address just falls back to the defaults
+    return saved
+
+
+def save_to_address(saved: dict):
+    st.query_params.update({
+        "page": saved["page"], "t": saved["ticker"], "sp": saved["stock_period"],
+        "pp": saved["portfolio_period"], "b": saved["benchmark"], "rf": f"{saved['risk_free']:g}",
+        "h": ",".join(f"{t}:{saved['weights'].get(t, 0)}" for t in saved["holdings"]),
+    })
 
 
 def now_central() -> str:
@@ -1094,70 +1182,133 @@ def now_central() -> str:
     return datetime.now(ZoneInfo("America/Chicago")).strftime("%I:%M:%S %p CT").lstrip("0")
 
 
-# Starting values, set once per visit
-st.session_state.setdefault("n_holdings", 5)
-for i, w in enumerate(equal_weights(5), start=1):
-    st.session_state.setdefault(f"ticker_{i}", SUGGESTED[i - 1])
-    st.session_state.setdefault(f"weight_{i}", w)
+def label_for(ticker: str) -> str:
+    name = COMPANY_NAMES.get(ticker)
+    return f"{ticker} · {name}" if name else ticker
+
+
+def ticker_picker(label, current, key, options, help_text=None):
+    """Searchable dropdown of popular tickers that also accepts any typed ticker."""
+    choices = options if current in options else [current] + options
+    try:
+        value = st.selectbox(label, choices, index=choices.index(current), key=key, format_func=label_for,
+                             accept_new_options=True, help=help_text, placeholder="Search or type a ticker")
+    except TypeError:  # older Streamlit: fall back to a text box
+        value = st.text_input(label, current, key=key, help=help_text)
+    return clean_ticker(value or current)
+
+
+saved = st.session_state.setdefault("saved", load_saved())
+
+# Navigation (remembers the last page)
+st.session_state.setdefault("page", saved["page"])
+nav_args = dict(options=list(PAGES), format_func=PAGES.get, key="page", label_visibility="collapsed")
+try:
+    page = st.segmented_control("Dashboard", width="stretch", **nav_args) or saved["page"]
+except TypeError:  # older Streamlit versions without the width option
+    page = st.segmented_control("Dashboard", **nav_args) or saved["page"]
+saved["page"] = page
 
 with st.sidebar:
     if page == "stock":
         show('<div class="side-kicker">Analysis settings</div><div class="side-title">Stock Analysis</div><div class="side-rule"></div>')
-        with st.form("stock_form", border=False):
-            stock_ticker = clean_ticker(st.text_input("Stock ticker", "AAPL", key="stock_ticker",
-                                                      icon=":material/search:", placeholder="Ticker symbol"))
-            show('<div class="side-hint">Examples: AAPL, MSFT, TSLA</div>'
-                 '<div class="side-row"><span>Analysis period</span><b>6 months</b></div>')
-            clicked = st.form_submit_button("Analyze Stock", use_container_width=True)
-        if clicked:
-            st.session_state["stock_run"] = (stock_ticker, now_central())
-            st.toast(f"Analysis updated for {stock_ticker}", icon=":material/check_circle:")
+        saved["ticker"] = ticker_picker("Stock ticker", saved["ticker"], "w_ticker", TICKER_CHOICES,
+                                        "Search the list, or type any Yahoo Finance ticker and press Enter.")
+        show('<div class="side-hint">Search by ticker or company name, or type any other ticker.</div>')
+        saved["stock_period"] = st.selectbox(
+            "Analysis period", STOCK_PERIODS, index=STOCK_PERIODS.index(saved["stock_period"]) if saved["stock_period"] in STOCK_PERIODS else 1,
+            key="w_stock_period",
+            help="6 months is the assignment's period. 3 months is the shortest, because a 50-day moving average needs 50 trading days.")
+        if st.button("Analyze Stock", type="primary", use_container_width=True, key="go_stock"):
+            st.cache_data.clear()  # fetch fresh prices
+            st.session_state["stock_run"] = now_central()
+            st.toast(f"Analysis refreshed for {saved['ticker']} ({saved['stock_period']})", icon=":material/check_circle:")
         last = st.session_state.get("stock_run")
-        if last:
-            show(f'<div class="side-status">Last analyzed {last[0]} at {last[1]}</div>')
+        show(f'<div class="side-status">Showing {saved["ticker"]} &middot; {saved["stock_period"]}'
+             f'{" &middot; refreshed " + last if last else ""}</div>')
+        show('<div class="side-hint" style="margin-top:8px">Changes apply as soon as you make them. '
+             'Analyze Stock fetches the latest prices.</div>')
     else:
         show('<div class="side-kicker">Analysis settings</div><div class="side-title">Portfolio Setup</div><div class="side-rule"></div>')
-        n = st.number_input("Number of holdings", min_value=MIN_HOLDINGS, max_value=MAX_HOLDINGS, step=1,
-                            key="n_holdings", on_change=on_count_change,
-                            help="The assignment uses 5. Changing this splits the weights evenly; adjust them as needed.")
-        with st.form("portfolio_form", border=False):
-            show('<div class="side-cols"><span>Stock ticker</span><span>Weight (%)</span></div>')
-            tickers, weights = [], []
-            for i in range(1, n + 1):
-                col_t, col_w = st.columns([2, 1])
-                tickers.append(clean_ticker(col_t.text_input(f"Holding {i}", key=f"ticker_{i}",
-                                                             label_visibility="collapsed")))
-                weights.append(col_w.number_input(
-                    f"Weight {i} (%)", min_value=0, max_value=100, step=1,
-                    key=f"weight_{i}", label_visibility="collapsed",
-                ) / 100)
-            total_weight = sum(weights)
-            if abs(total_weight - 1) <= 0.001:
-                show(f'<div class="side-total ok"><span>Total allocation</span><b>&#10003; {total_weight:.0%}</b></div>')
-            else:
-                show(f'<div class="side-total bad"><span>Total allocation</span><b>{total_weight:.0%} &middot; must be 100%</b></div>')
-            benchmark = clean_ticker(st.text_input("Benchmark", "SPY", key="benchmark"))
-            risk_free = st.number_input(
-                "Risk-free rate (%)", min_value=0.0, max_value=20.0, value=4.25, step=0.25, format="%.2f",
-                key="risk_free", help="Annual rate used in the Sharpe ratio, for example a U.S. Treasury yield.",
-            ) / 100
-            show('<div class="side-row"><span>Analysis period</span><b>1 year</b></div>')
-            clicked = st.form_submit_button("Analyze Portfolio", use_container_width=True)
-        if clicked:
+        options = sorted(set(TICKER_CHOICES) | set(saved["holdings"]))
+        try:
+            picked = st.multiselect(
+                "Holdings", options, default=saved["holdings"], key="w_holdings", format_func=label_for,
+                accept_new_options=True, max_selections=MAX_HOLDINGS, placeholder="Search or type tickers",
+                help="Pick 2 to 10 holdings. The assignment uses 5. Type any ticker that is not in the list.")
+        except TypeError:
+            picked = st.multiselect("Holdings", options, default=saved["holdings"], key="w_holdings",
+                                    format_func=label_for, max_selections=MAX_HOLDINGS)
+        picked = list(dict.fromkeys(clean_ticker(t) for t in picked if t and t.strip()))
+
+        # When the list of holdings changes, split the weights evenly; otherwise keep the user's weights
+        if picked != saved["holdings"]:
+            saved["weights"] = {t: w for t, w in zip(picked, equal_weights(len(picked)))} if picked else {}
+            for t in picked:
+                st.session_state[f"w_weight_{t}"] = saved["weights"][t]
+            saved["holdings"] = picked
+
+        if picked:
+            show('<div class="side-cols"><span>Holding</span><span>Weight (%)</span></div>')
+            for t in picked:
+                col_t, col_w = st.columns([2, 1], vertical_alignment="center")
+                col_t.markdown(f'<div class="side-hold"><b>{t}</b><span>{COMPANY_NAMES.get(t, "")}</span></div>',
+                               unsafe_allow_html=True)
+                st.session_state.setdefault(f"w_weight_{t}", saved["weights"].get(t, 0))
+                saved["weights"][t] = col_w.number_input(f"Weight for {t} (%)", min_value=0, max_value=100, step=1,
+                                                        key=f"w_weight_{t}", label_visibility="collapsed")
+            def split_evenly(names=tuple(picked)):
+                for t, w in zip(names, equal_weights(len(names))):
+                    st.session_state[f"w_weight_{t}"] = w
+                    saved["weights"][t] = w
+
+            st.button("Equal weights", use_container_width=True, key="equal", on_click=split_evenly)
+
+        tickers = picked
+        weights = [saved["weights"].get(t, 0) / 100 for t in picked]
+        total_weight = sum(weights)
+        if not picked:
+            show('<div class="side-total bad"><span>Total allocation</span><b>Pick at least 2 holdings</b></div>')
+        elif abs(total_weight - 1) <= 0.001:
+            show(f'<div class="side-total ok"><span>Total allocation</span><b>&#10003; {total_weight:.0%}</b></div>')
+        else:
+            show(f'<div class="side-total bad"><span>Total allocation</span><b>{total_weight:.0%} &middot; must be 100%</b></div>')
+
+        saved["benchmark"] = ticker_picker("Benchmark", saved["benchmark"], "w_benchmark", BENCHMARKS,
+                                           "SPY tracks the S&P 500. Type any other ETF ticker if you prefer.")
+        st.session_state.setdefault("w_risk_free", float(saved["risk_free"]))
+        saved["risk_free"] = st.number_input(
+            "Risk-free rate (%)", min_value=0.0, max_value=20.0, step=0.25, format="%.2f", key="w_risk_free",
+            help="Annual rate used in the Sharpe ratio, for example a U.S. Treasury yield.")
+        saved["portfolio_period"] = st.selectbox(
+            "Analysis period", PORTFOLIO_PERIODS,
+            index=PORTFOLIO_PERIODS.index(saved["portfolio_period"]) if saved["portfolio_period"] in PORTFOLIO_PERIODS else 0,
+            key="w_portfolio_period", help="The assignment's Part 2 uses 1 year. Pick it here for the graded results.")
+        benchmark, risk_free, portfolio_period = saved["benchmark"], saved["risk_free"] / 100, saved["portfolio_period"]
+
+        if st.button("Analyze Portfolio", type="primary", use_container_width=True, key="go_portfolio"):
+            st.cache_data.clear()
             st.session_state["portfolio_run"] = now_central()
-            st.toast(f"Portfolio analysis updated ({n} holdings)", icon=":material/check_circle:")
+            st.toast(f"Portfolio refreshed ({len(picked)} holdings, {portfolio_period})", icon=":material/check_circle:")
         last = st.session_state.get("portfolio_run")
-        if last:
-            show(f'<div class="side-status">Last analyzed at {last}</div>')
+        show(f'<div class="side-status">Showing {len(picked)} holdings &middot; {portfolio_period}'
+             f'{" &middot; refreshed " + last if last else ""}</div>')
+        show('<div class="side-hint" style="margin-top:8px">Changes apply as soon as you make them. '
+             'Analyze Portfolio fetches the latest prices.</div>')
     show('<div class="side-foot">Market data by Yahoo Finance</div>')
 
+save_to_address(saved)
+
 if page == "stock":
-    if not stock_ticker:
+    if not saved["ticker"]:
         st.error("Enter a stock ticker in the sidebar.")
     else:
-        stock_tab(stock_ticker)
+        stock_tab(saved["ticker"], saved["stock_period"])
 else:
-    portfolio_tab(tickers, weights, benchmark, risk_free, total_weight)
+    if len(tickers) < MIN_HOLDINGS:
+        st.info(f"Pick at least {MIN_HOLDINGS} holdings in the sidebar to analyze a portfolio.")
+    else:
+        portfolio_tab(tickers, weights, benchmark, risk_free, total_weight, portfolio_period)
 
 st.write("")
-st.caption("Data from Yahoo Finance via yfinance. Developed for FIN 330. Not investment advice.")
+st.caption("Data from Yahoo Finance via yfinance. Not investment advice.")
