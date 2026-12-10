@@ -147,7 +147,7 @@ st.markdown(
 .panel .p-stats { display: flex; gap: 14px; flex-wrap: wrap; }
 .panel .p-stat { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 20px; min-width: 200px; font-family: var(--sans); }
 .panel .p-stat .k { font-size: .8rem; color: var(--muted); }
-.panel .p-stat .v { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; margin-top: 2px; color: var(--ink); }
+.panel .p-stat .v { font-family: var(--sans); font-size: 1.6rem; font-weight: 700; margin-top: 2px; color: var(--ink); }
 .panel .p-stat .d { font-size: .8rem; color: var(--muted); margin-top: 2px; }
 
 /* ---------- pills ---------- */
@@ -164,7 +164,7 @@ st.markdown(
 .gauge-card.alt { border-top-color: var(--burgundy); }
 .gauge-card .g-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .gauge-card .g-label { font-family: var(--sans); font-size: .85rem; font-weight: 600; color: var(--muted); }
-.gauge-card .g-value { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; color: var(--ink); line-height: 1.1; margin-top: 4px; }
+.gauge-card .g-value { font-family: var(--sans); font-size: 2.4rem; letter-spacing: -.02em; font-weight: 700; color: var(--ink); line-height: 1.1; margin-top: 4px; }
 .track { position: relative; height: 12px; margin: 22px 0 6px; }
 .track .bands { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; display: flex; }
 .track .marker { position: absolute; top: -7px; width: 6px; height: 26px; background: var(--ink);
@@ -184,7 +184,7 @@ st.markdown(
 .verdict .v-col:last-child { border-right: none; }
 .verdict .kk { font-family: var(--sans); font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .verdict .v-call { font-family: var(--serif); font-size: 2rem; font-weight: 600; color: var(--call); margin-top: 4px; }
-.verdict .v { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; color: var(--ink); margin-top: 6px; }
+.verdict .v { font-family: var(--sans); font-size: 1.2rem; font-weight: 700; color: var(--ink); margin-top: 6px; }
 .verdict .v-foot { border-left: 8px solid var(--stripe); border-top: 1px solid var(--line); padding: 13px 26px;
                    font-family: var(--sans); font-size: .92rem; color: var(--muted); }
 .verdict .v-foot b { color: var(--ink); }
@@ -194,7 +194,7 @@ st.markdown(
        border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .h2h th { text-align: left; font-family: var(--sans); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
           color: var(--muted); padding: 13px 22px; background: #F7F4EC; border: none; }
-.h2h td { padding: 15px 22px; border: none; border-top: 1px solid var(--line); font-family: var(--serif); font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+.h2h td { padding: 15px 22px; border: none; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 .h2h td.metric { font-family: var(--sans); font-size: .95rem; font-weight: 600; }
 .h2h td.metric span { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
 .h2h td.win { background: #EEF5EF; color: #24493F; }
@@ -261,7 +261,7 @@ st.markdown(
 .ov-grid.four .ov-cell:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
 .ov-grid.four .ov-cell:nth-last-child(-n+2) { border-bottom: none; }
 .ov-k { font-family: var(--sans); font-size: .85rem; color: var(--muted); font-weight: 600; }
-.ov-v { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--ink); margin: 4px 0 2px; line-height: 1.15; }
+.ov-v { font-family: var(--sans); font-size: 1.85rem; letter-spacing: -.02em; font-weight: 700; color: var(--ink); margin: 4px 0 2px; line-height: 1.15; }
 .ov-v.good { color: var(--forest); } .ov-v.bad { color: var(--burgundy); } .ov-v.warn { color: #8A6420; }
 .ov-d { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
 .ov-d.good { color: var(--forest); font-weight: 600; } .ov-d.bad { color: var(--burgundy); font-weight: 600; }
@@ -271,8 +271,23 @@ st.markdown(
 .alloc .a-row:last-child { border-bottom: none; }
 .alloc .a-row .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 10px; vertical-align: middle; }
 .alloc .a-row b { color: var(--ink); } .alloc .a-row span.n { color: var(--muted); margin-left: 8px; font-size: .85rem; }
-.alloc .a-row .w { font-family: var(--serif); font-weight: 700; color: var(--ink); font-size: 1.05rem; }
+.alloc .a-row .w { font-family: var(--sans); font-weight: 700; color: var(--ink); font-size: 1.05rem; }
 .alloc .a-total { display: flex; justify-content: space-between; padding: 10px 0 0; border-top: 2px solid var(--ink); font-weight: 800; margin-top: 4px; }
+
+.metric-wrap { background: #F4F1E8; border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-top: 18px; }
+.metric-wrap .ov-head { border-bottom: none; padding-bottom: 14px; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 1100px) { .metric-grid { grid-template-columns: repeat(2, 1fr); } }
+.metric { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.metric .ov-v { font-size: 1.7rem; }
+.insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+@media (max-width: 900px) { .insights { grid-template-columns: 1fr; } }
+.insights .insight { min-height: 0; height: 100%; display: flex; flex-direction: column; }
+.insight .i-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.insight.good .i-icon { background: #E3EEE6; color: #24493F; }
+.insight.bad .i-icon { background: #F5E1E3; color: #7A2630; }
+.insight.warn .i-icon { background: #F5E8C8; color: #6B4A0C; }
+.method { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-top: 10px; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -331,7 +346,7 @@ def finish(chart):
         chart.configure(background="#FFFFFF", padding={"left": 16, "right": 22, "top": 14, "bottom": 10})
         .configure_axis(labelColor="#55544D", titleColor="#55544D", gridColor="#E4DED2",
                         domain=False, tickColor="#E4DED2", labelFont=font, titleFont=font)
-        .configure_legend(labelFont=font, labelColor=INK, symbolType="circle")
+        .configure_legend(labelFont=font, labelColor=INK, labelFontSize=13, symbolType="stroke", symbolStrokeWidth=4, symbolSize=260)
         .configure_view(strokeWidth=0)
     )
 
@@ -545,12 +560,14 @@ def stock_tab(ticker: str):
 
     # 01 Price & Trend Analysis
     show(section("01", "Price &amp; Trend Analysis", "Closing price with the 20-day and 50-day moving averages, last 6 months"))
-    chart_data = pd.DataFrame({"Close": price, "20-day MA": ma20, "50-day MA": ma50})
-    st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", [INK, BURGUNDY, FOREST], shade_first=True))
+    chart_data = pd.DataFrame({"Closing price": price, "20-day MA": ma20, "50-day MA": ma50})
+    st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", ["#1F3A33", "#C09A45", "#4F79A8"], shade_first=True))
 
     # 02 Momentum & Risk Indicators
     show(section("02", "Momentum &amp; Risk Indicators", "How stretched the price is, and how much it swings"))
     g1, g2 = st.columns(2, gap="medium")
+    # The volatility scale is at least 0-60% and grows in steps of 20 if volatility is higher
+    vol_max = max(60, int(np.ceil(vol_now * 100 / 20) * 20) + 20)
     show(gauge_card(
         "RSI (14-day momentum)", f"{rsi_now:.1f}", badge(rsi_result, RSI_KIND[rsi_result]),
         rsi_now, 100,
@@ -559,9 +576,9 @@ def stock_tab(ticker: str):
     ), g1)
     show(gauge_card(
         "Volatility (20-day, annualized)", f"{vol_now:.1%}", badge(f"{vol_result} risk", VOL_KIND[vol_result]),
-        vol_now * 100, 60,
-        [(0, 25, GAUGE_BANDS[0], "Low"), (25, 40, GAUGE_BANDS[1], "Medium"), (40, 60, GAUGE_BANDS[2], "High")],
-        [0, 25, 40, 60], alt_color=True,
+        vol_now * 100, vol_max,
+        [(0, 25, GAUGE_BANDS[0], "Low"), (25, 40, GAUGE_BANDS[1], "Medium"), (40, vol_max, GAUGE_BANDS[2], "High")],
+        [0, 25, 40, vol_max], alt_color=True,
     ), g2)
 
     # 03 Trading Signal
@@ -574,19 +591,20 @@ def stock_tab(ticker: str):
     <div class="v-col"><div class="kk">RSI</div><div class="v">{rsi_now:.1f} &middot; {rsi_result}</div></div>
     <div class="v-col"><div class="kk">Volatility</div><div class="v">{vol_now:.1%} &middot; {vol_result}</div></div>
   </div>
-  <div class="v-foot">The signals point to <b>{call.lower()}</b> because {reason}.</div>
+  <div class="v-foot">The signals point to <b>{call.lower()}</b> because {reason}. This is a rule-based analytical signal, not investment advice.</div>
 </div>""")
 
     st.write("")
     with st.expander("How each number is calculated"):
         st.markdown(
             """
-- **Current price:** the most recent closing price.
+- **Prices:** latest available daily closes from Yahoo Finance, adjusted for stock splits and dividends.
+- **Current price:** the most recent adjusted closing price.
 - **Moving average:** the average closing price over the last 20 or 50 trading days.
 - **Trend:** Strong Uptrend if price > 20-day MA > 50-day MA; Strong Downtrend if price < 20-day MA < 50-day MA; otherwise Mixed.
 - **RSI:** 100 − 100 / (1 + average gain ÷ average loss) over 14 days. Above 70 is Overbought, below 30 is Oversold.
 - **Volatility:** standard deviation of the last 20 daily returns × √252. Above 40% is High, above 25% is Medium, otherwise Low.
-- **Recommendation:** Buy in a strong uptrend unless RSI is overbought; Sell in a strong downtrend unless RSI is oversold; otherwise Hold. High volatility downgrades a Buy to Hold.
+- **Recommendation (rule-based model):** Buy in a strong uptrend unless RSI is overbought; Sell in a strong downtrend unless RSI is oversold; otherwise Hold. High volatility downgrades a Buy to Hold.
             """
         )
 
@@ -606,7 +624,7 @@ def performance(daily: pd.Series, risk_free: float) -> dict:
     sharpe = (annual_return - risk_free) / annual_vol if annual_vol > 0 else np.nan
     return {
         "Total return": total_return,
-        "Annualized return": annual_return,
+        "Annualized return (arithmetic)": annual_return,
         "Annualized volatility": annual_vol,
         "Sharpe ratio": sharpe,
     }
@@ -672,21 +690,21 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 
     # Portfolio Overview: key metrics on the left, allocation donut on the right
     show(f"""
-<div class="overview">
+<div class="metric-wrap">
   <div class="ov-head">
     <div><div class="ov-name">Portfolio Overview</div>
-      <div class="ov-sub">Past 12 months &middot; {returns.index[0]:%b %d, %Y} to {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%}</div></div>
+      <div class="ov-sub">Past 12 months &middot; {returns.index[0]:%b %d, %Y} to {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%} &middot; Daily rebalanced</div></div>
     {badge("Beat the market", "good") if beat else badge("Trailed the market", "bad")}
   </div>
-  <div class="ov-grid four">
-    <div class="ov-cell"><div class="ov-k">Portfolio return</div><div class="ov-v {'good' if port['Total return'] >= 0 else 'bad'}">{port['Total return']:+.2%}</div>
-      <div class="ov-d">Benchmark: {bench['Total return']:+.2%}</div></div>
-    <div class="ov-cell"><div class="ov-k">{'Outperformance' if beat else 'Underperformance'}</div><div class="ov-v {'good' if beat else 'bad'}">{pp(relative)}</div>
+  <div class="metric-grid">
+    <div class="metric"><div class="ov-k">Total return</div><div class="ov-v {'good' if port['Total return'] >= 0 else 'bad'}">{port['Total return']:+.2%}</div>
+      <div class="ov-d">{benchmark}: {bench['Total return']:+.2%}</div></div>
+    <div class="metric"><div class="ov-k">{'Outperformance' if beat else 'Underperformance'}</div><div class="ov-v {'good' if beat else 'bad'}">{pp(relative)}</div>
       <div class="ov-d">Relative to {benchmark}</div></div>
-    <div class="ov-cell"><div class="ov-k">Annualized volatility</div><div class="ov-v">{port['Annualized volatility']:.2%}</div>
-      <div class="ov-d">Benchmark: {bench['Annualized volatility']:.2%}</div></div>
-    <div class="ov-cell"><div class="ov-k">Sharpe ratio</div><div class="ov-v">{port['Sharpe ratio']:.2f}</div>
-      <div class="ov-d">Benchmark: {bench['Sharpe ratio']:.2f}</div></div>
+    <div class="metric"><div class="ov-k">Annualized volatility</div><div class="ov-v">{port['Annualized volatility']:.2%}</div>
+      <div class="ov-d">{benchmark}: {bench['Annualized volatility']:.2%}</div></div>
+    <div class="metric"><div class="ov-k">Sharpe ratio</div><div class="ov-v">{port['Sharpe ratio']:.2f}</div>
+      <div class="ov-d">{benchmark}: {bench['Sharpe ratio']:.2f}</div></div>
   </div>
 </div>""")
 
@@ -776,10 +794,10 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     styled = (
         display.style
         .apply(highlight, axis=1)
-        .map(red_if_negative, subset=["Total return", "Annualized return", "Sharpe ratio"])
+        .map(red_if_negative, subset=["Total return", "Annualized return (arithmetic)", "Sharpe ratio"])
         .format({
             "Total return": "{:.2%}",
-            "Annualized return": "{:.2%}",
+            "Annualized return (arithmetic)": "{:.2%}",
             "Annualized volatility": "{:.2%}",
             "Sharpe ratio": "{:.2f}",
         })
@@ -843,19 +861,24 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 
     # 05 Financial Interpretation
     show(section("05", "Financial Interpretation", "Plain-English reading of the results"))
-    i1, i2, i3 = st.columns(3, gap="medium")
-    show(f"""<div class="insight {'good' if beat else 'bad'}"><div class="i-k">Return</div>
-<div class="i-head">{'Outperformed' if beat else 'Underperformed'} the market</div>
-<div class="i-body">The portfolio {'beat' if beat else 'trailed'} {benchmark} by {abs(relative) * 100:.2f} percentage points
-({port['Total return']:+.2%} vs. {bench['Total return']:+.2%}).</div></div>""", i1)
-    show(f"""<div class="insight {'warn' if more_risky else 'good'}"><div class="i-k">Risk</div>
-<div class="i-head">{'More' if more_risky else 'Less'} risky than the benchmark</div>
-<div class="i-body">The portfolio's annualized volatility was {port['Annualized volatility']:.2%}
-vs. {bench['Annualized volatility']:.2%} for {benchmark}.</div></div>""", i2)
-    show(f"""<div class="insight {'good' if more_efficient else 'bad'}"><div class="i-k">Risk-adjusted</div>
-<div class="i-head">{'More' if more_efficient else 'Less'} efficient</div>
-<div class="i-body">Sharpe ratio of {port['Sharpe ratio']:.2f} vs. {bench['Sharpe ratio']:.2f}:
-the portfolio earned {'more' if more_efficient else 'less'} excess return for each unit of risk.</div></div>""", i3)
+    icons = {'up': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', 'down': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>', 'shield': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>', 'gauge': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3-4 3 2 4-6"/></svg>'}
+
+    def insight(kind, icon, label, head, body):
+        return (f'<div class="insight {kind}"><div class="i-icon">{icons[icon]}</div><div class="i-k">{label}</div>'
+                f'<div class="i-head">{head}</div><div class="i-body">{body}</div></div>')
+
+    cards = [
+        insight("good" if beat else "bad", "up" if beat else "down", "Return",
+                "Outperformed" if beat else "Underperformed",
+                f"{'Exceeded' if beat else 'Trailed'} {benchmark} by {abs(relative) * 100:.2f} percentage points."),
+        insight("warn" if more_risky else "good", "shield", "Risk",
+                "Higher historical volatility" if more_risky else "Lower historical volatility",
+                f"{port['Annualized volatility']:.2%} compared with {benchmark}'s {bench['Annualized volatility']:.2%}."),
+        insight("good" if more_efficient else "bad", "gauge", "Risk-adjusted",
+                "More efficient" if more_efficient else "Less efficient",
+                f"Sharpe ratio of {port['Sharpe ratio']:.2f} compared with {bench['Sharpe ratio']:.2f}."),
+    ]
+    show('<div class="insights">' + "".join(cards) + '</div>')
 
     if beat and more_efficient:
         show('<div class="overall good">Overall: the portfolio performed well relative to the market.</div>')
@@ -868,12 +891,14 @@ the portfolio earned {'more' if more_efficient else 'less'} excess return for ea
     with st.expander("Assumptions and formulas"):
         st.markdown(
             f"""
-- **Portfolio returns:** weighted sum of each stock's daily return, with weights held constant (rebalanced daily).
+- **Prices:** latest available daily closes from Yahoo Finance, adjusted for stock splits and dividends.
+- **Portfolio returns:** weighted sum of each stock's daily return. Weights are held constant, which assumes the portfolio is rebalanced back to its target weights every day (not buy-and-hold).
 - **Total return:** growth over the year, calculated as the product of (1 + daily return) − 1.
 - **Outperformance:** portfolio total return minus benchmark total return, in percentage points (pp).
-- **Annualized return:** average daily return × 252.
+- **Annualized return (arithmetic):** average daily return × 252. This is not the compounded (geometric) annual return.
 - **Annualized volatility:** standard deviation of daily returns × √252.
-- **Sharpe ratio:** (annualized return − risk-free rate) ÷ annualized volatility.
+- **Sharpe ratio:** (annualized arithmetic return − annual risk-free rate) ÷ annualized volatility. Return and risk-free rate are both annual, so no conversion to a daily rate is needed.
+- **Volatility as risk:** volatility measures historical price swings only. It does not capture every form of investment risk.
 - **Risk-free rate used:** {risk_free:.2%}.
             """
         )
@@ -891,7 +916,7 @@ show("""
 <div class="masthead">
   <div class="kicker">FIN 330 &middot; Stock Trend Analysis and Portfolio Performance Dashboard</div>
   <div class="title">Investment Analytics</div>
-  <div class="sub">Stock trends, market risk and portfolio performance, using live data from Yahoo Finance.</div>
+  <div class="sub">Stock trends, market risk and portfolio performance, using the latest available Yahoo Finance data.</div>
   <div class="rule"></div>
 </div>
 """)
