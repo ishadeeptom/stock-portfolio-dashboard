@@ -1028,7 +1028,7 @@ with st.sidebar:
                 show(f'<div class="side-total bad"><span>Total allocation</span><b>{total_weight:.0%} &middot; must be 100%</b></div>')
             benchmark = clean_ticker(st.text_input("Benchmark", "SPY", key="benchmark"))
             risk_free = st.number_input(
-                "Risk-free rate (%)", min_value=0.0, max_value=20.0, value=4.0, step=0.25, format="%.2f",
+                "Risk-free rate (%)", min_value=0.0, max_value=20.0, value=4.25, step=0.25, format="%.2f",
                 key="risk_free", help="Annual rate used in the Sharpe ratio, for example a U.S. Treasury yield.",
             ) / 100
             show('<div class="side-row"><span>Analysis period</span><b>1 year</b></div>')
