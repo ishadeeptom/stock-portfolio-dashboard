@@ -427,13 +427,22 @@ GAUGE_BANDS = ("#A9CBB5", "#DCD4C3", "#E3AFAF")  # calm, neutral, caution
 # DATA DOWNLOAD
 # ---------------------------------------------------------------------------
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def download_closes(tickers: tuple, period: str) -> pd.DataFrame:
-    """Download daily closing prices from Yahoo Finance.
+def data_cutoff() -> pd.Timestamp:
+    """Today's date in U.S. market time. Downloads stop the day before it, so
+    both pages always end on the same last completed trading day."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return pd.Timestamp(datetime.now(ZoneInfo("America/New_York")).date())
 
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def download_closes(tickers: tuple, start: str, end: str) -> pd.DataFrame:
+    """Download daily closing prices (adjusted for splits and dividends) from Yahoo Finance.
+
+    'end' is not included, so the data stops at the last completed trading day.
     Returns a table with one column per ticker and one row per trading day.
     """
-    raw = yf.download(list(tickers), period=period, auto_adjust=True, progress=False)
+    raw = yf.download(list(tickers), start=start, end=end, auto_adjust=True, progress=False)
     if raw is None or raw.empty:
         return pd.DataFrame()
     closes = raw["Close"]
@@ -443,8 +452,10 @@ def download_closes(tickers: tuple, period: str) -> pd.DataFrame:
 
 
 def get_closes(tickers: list, period: str):
-    """Return (prices, failed). 'failed' lists tickers with no usable data."""
-    closes = download_closes(tuple(tickers), period)
+    """Return (prices, failed) for '6mo' or '1y'. 'failed' lists tickers with no usable data."""
+    end = data_cutoff()
+    start = end - (pd.DateOffset(months=6) if period == "6mo" else pd.DateOffset(years=1))
+    closes = download_closes(tuple(tickers), start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d"))
     failed = [
         t for t in tickers
         if t not in closes.columns or closes[t].dropna().empty
@@ -616,7 +627,7 @@ def stock_tab(ticker: str):
 
     # Step 9: recommendation
     call, reason = recommend(trend, rsi_result, vol_result)
-    call_note = {"Buy": "Indicators line up", "Sell": "Indicators point down", "Hold": "Mixed indicators"}[call]
+    call_note = "Combined technical indicators"
 
     def gap_note(avg):
         gap = current / avg - 1
@@ -635,7 +646,7 @@ def stock_tab(ticker: str):
     <div class="ov-cell"><div class="ov-k">20-day MA</div><div class="ov-v">${ma20_now:,.2f}</div>{gap_note(ma20_now)}</div>
     <div class="ov-cell"><div class="ov-k">50-day MA</div><div class="ov-v">${ma50_now:,.2f}</div>{gap_note(ma50_now)}</div>
     <div class="ov-cell"><div class="ov-k">RSI (14-day)</div><div class="ov-v">{rsi_now:.1f}</div><div class="ov-d">{rsi_result}</div></div>
-    <div class="ov-cell"><div class="ov-k">Annualized volatility</div><div class="ov-v">{vol_now:.1%}</div><div class="ov-d {VOL_KIND[vol_result] if vol_result != 'Medium' else ''}">{vol_result} risk</div></div>
+    <div class="ov-cell"><div class="ov-k">Annualized volatility</div><div class="ov-v">{vol_now:.1%}</div><div class="ov-d {VOL_KIND[vol_result] if vol_result != 'Medium' else ''}">{vol_result} historical volatility</div></div>
     <div class="ov-cell"><div class="ov-k">Trading signal</div><div class="ov-v {CALL_KIND[call]}">{call.upper()}</div><div class="ov-d">{call_note}</div></div>
   </div>
 </div>""")
@@ -657,7 +668,7 @@ def stock_tab(ticker: str):
         [0, 30, 70, 100],
     ), g1)
     show(gauge_card(
-        "Volatility (20-day, annualized)", f"{vol_now:.1%}", badge(f"{vol_result} risk", VOL_KIND[vol_result]),
+        "Volatility (20-day, annualized)", f"{vol_now:.1%}", badge(f"{vol_result} historical volatility", VOL_KIND[vol_result]),
         vol_now * 100, vol_max,
         [(0, 25, GAUGE_BANDS[0], "Low"), (25, 40, GAUGE_BANDS[1], "Medium"), (40, vol_max, GAUGE_BANDS[2], "High")],
         [0, 25, 40, vol_max], accent={'Low': FOREST, 'Medium': GOLD, 'High': BURGUNDY}[vol_result],
@@ -703,7 +714,7 @@ def stock_tab(ticker: str):
 </div>""")
 
     st.write("")
-    with st.expander("How each number is calculated"):
+    with st.expander("Methodology & Calculations"):
         st.markdown(
             """
 - **Prices:** latest available daily closes from Yahoo Finance, adjusted for stock splits and dividends.
@@ -802,7 +813,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
   <div class="ov-head">
     <div><div class="ov-name">Portfolio Overview</div>
       <div class="ov-sub">1-year analysis &middot; Latest trading date: {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%} &middot; Daily rebalanced</div></div>
-    {badge("Beat the market", "good") if beat else badge("Trailed the market", "bad")}
+    {badge("Outperformed benchmark", "good") if beat else badge("Underperformed benchmark", "bad")}
   </div>
   <div class="metric-grid">
     <div class="metric"><div class="ov-k">Total return</div><div class="ov-v {'good' if port['Total return'] >= 0 else 'bad'}">{port['Total return']:+.2%}</div>
@@ -879,8 +890,11 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     bar_data["Type"] = ["Stock"] * len(tickers) + ["Portfolio", "Benchmark"]
     bar_data["Label"] = bar_data["Total return"].map(lambda v: f"{v:+.2%}")
     bar_data["Pos"] = np.where(bar_data["Total return"] >= 0, "right", "left")
-    lo_x = min(0.0, bar_data["Total return"].min()) * 1.25
-    hi_x = max(0.0, bar_data["Total return"].max()) * 1.25
+    # Leave room on both sides so value labels never collide with the ticker names
+    lo_v, hi_v = min(0.0, bar_data["Total return"].min()), max(0.0, bar_data["Total return"].max())
+    span = max(hi_v - lo_v, 0.05)
+    lo_x = lo_v - span * 0.22 if lo_v < 0 else 0.0
+    hi_x = hi_v + span * 0.22 if hi_v > 0 else 0.0
     base = alt.Chart(bar_data).encode(
         y=alt.Y("Holding:N", sort=list(bar_data["Holding"]), title=None,
                 axis=alt.Axis(labelOverlap=False, labelLimit=220, labelFontSize=13, labelColor=INK, ticks=False)),
@@ -896,8 +910,9 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     pos_labels = base.transform_filter(alt.datum["Total return"] >= 0).mark_text(
         align="left", dx=8, font="Inter", fontSize=13, fontWeight="bold", color=INK).encode(text="Label:N")
     neg_labels = base.transform_filter(alt.datum["Total return"] < 0).mark_text(
-        align="right", dx=-8, font="Inter", fontSize=13, fontWeight="bold", color=INK).encode(text="Label:N")
-    bars = alt.layer(bar_marks, pos_labels, neg_labels).properties(height=340)
+        align="right", dx=-8, font="Inter", fontSize=13, fontWeight="bold", color=BURGUNDY).encode(text="Label:N")
+    zero_line = alt.Chart(pd.DataFrame({"x": [0.0]})).mark_rule(color="#8A8678", strokeWidth=1.5).encode(x="x:Q")
+    bars = alt.layer(bar_marks, zero_line, pos_labels, neg_labels).properties(height=340)
     st.caption("Total return over the analysis period.")
     st.altair_chart(finish(bars))
 
@@ -1014,7 +1029,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
         show('<div class="overall bad">Overall: the portfolio did not perform well relative to the market.</div>')
 
     st.write("")
-    with st.expander("Assumptions and formulas"):
+    with st.expander("Methodology & Assumptions"):
         st.markdown(
             f"""
 - **Prices:** latest available daily closes from Yahoo Finance, adjusted for stock splits and dividends.
@@ -1145,4 +1160,4 @@ else:
     portfolio_tab(tickers, weights, benchmark, risk_free, total_weight)
 
 st.write("")
-st.caption("Data from Yahoo Finance via yfinance. Built for class use. Not investment advice.")
+st.caption("Data from Yahoo Finance via yfinance. Developed for FIN 330. Not investment advice.")
