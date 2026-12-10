@@ -250,7 +250,7 @@ st.markdown(
 .ov-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
   padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .ov-id { display: flex; align-items: center; gap: 14px; }
-.mono { width: 52px; height: 52px; border-radius: 12px; background: #1F3A33; color: #E3C27A; display: flex; align-items: center;
+.mono { min-width: 52px; padding: 0 8px; height: 52px; border-radius: 12px; background: #1F3A33; color: #E3C27A; display: flex; align-items: center;
   justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
 .ov-name { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
 .ov-sub { font-family: var(--sans); font-size: .88rem; color: var(--muted); margin-top: 2px; }
@@ -288,6 +288,44 @@ st.markdown(
 .insight.bad .i-icon { background: #F5E1E3; color: #7A2630; }
 .insight.warn .i-icon { background: #F5E8C8; color: #6B4A0C; }
 .method { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-top: 10px; }
+
+/* sidebar details */
+.side-hint { font-family: var(--sans); font-size: .8rem; color: #B9CBC3; margin: -6px 0 12px; }
+.side-cols { display: flex; justify-content: space-between; font-family: var(--sans); font-size: .8rem; font-weight: 600;
+  color: #D9E2DC; margin: 4px 2px 6px; }
+.side-cols span:last-child { width: 33%; }
+.side-total { display: flex; justify-content: space-between; align-items: center; font-family: var(--sans); font-size: .92rem;
+  padding: 10px 2px 14px; margin-bottom: 6px; border-bottom: 1px solid #3A5F55; color: #D9E2DC; }
+.side-total.ok b { color: #8FD3B0; }
+.side-total.bad b { color: #F5A3A3; }
+.side-foot { font-family: var(--sans); font-size: .78rem; color: #B9CBC3; border-top: 1px solid #3A5F55; margin-top: 22px; padding-top: 14px; }
+
+/* trading signal checklist */
+.signal { background: var(--paper); border: 1px solid var(--line); border-left: 8px solid var(--stripe); border-radius: 10px; padding: 22px 26px; }
+.signal.good { --stripe: #2F5D50; --call: #2F5D50; }
+.signal.bad  { --stripe: #8C2F39; --call: #8C2F39; }
+.signal.warn { --stripe: #C99A3B; --call: #8A6420; }
+.sg-k { font-family: var(--sans); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sg-call { font-family: var(--sans); font-size: 2.1rem; font-weight: 800; color: var(--call); letter-spacing: -.01em; margin: 4px 0 12px; }
+.ck { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; }
+.ck-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; }
+.ck-icon { flex: none; margin-top: 1px; }
+.ck-icon.good, .ck-val.good { color: #2F5D50; }
+.ck-icon.bad, .ck-val.bad { color: #8C2F39; }
+.ck-icon.warn, .ck-val.warn { color: #8A6420; }
+.ck-icon.neutral, .ck-val.neutral { color: #55544D; }
+.ck-text { flex: 1; }
+.ck-title { font-family: var(--sans); font-weight: 700; font-size: 1rem; color: var(--ink); }
+.ck-desc { font-family: var(--sans); font-size: .9rem; color: var(--muted); margin-top: 2px; }
+.ck-val { font-family: var(--sans); font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.sg-sum { font-family: var(--sans); font-size: .95rem; color: var(--ink); margin-top: 14px; }
+.sg-note { font-family: var(--sans); font-size: .82rem; color: var(--muted); margin-top: 6px; }
+
+/* shared allocation card */
+.st-key-alloc_card { background: var(--paper); border-color: var(--line) !important; border-radius: 12px !important; padding: 8px 18px 20px; }
+[data-testid="stSidebar"] [data-testid="stTextInputRootElement"] span[data-testid="stIconMaterial"],
+[data-testid="stSidebar"] [data-baseweb="input"] [data-testid="stIconMaterial"] { color: #E3C27A !important; }
+.st-key-alloc_card [data-testid="stVegaLiteChart"], .st-key-alloc_card [data-testid="stArrowVegaLiteChart"] { border: none; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -310,7 +348,7 @@ def section(num: str, title: str, subtitle: str) -> str:
             f'<span class="s-title">{title}</span><span class="s-sub">{subtitle}</span></div>')
 
 
-def gauge_card(label, value_text, status_html, value, max_value, bands, ticks, alt_color=False):
+def gauge_card(label, value_text, status_html, value, max_value, bands, ticks, alt_color=False, accent=None):
     """Card with a big number and a colored scale showing where the value sits.
 
     bands: list of (start, end, color, zone name)
@@ -329,7 +367,7 @@ def gauge_card(label, value_text, status_html, value, max_value, bands, ticks, a
         for start, end, _, name in bands
     )
     return f"""
-<div class="gauge-card{' alt' if alt_color else ''}">
+<div class="gauge-card{' alt' if alt_color else ''}" style="{f'border-top-color:{accent}' if accent else ''}">
   <div class="g-head">
     <div><div class="g-label">{label}</div><div class="g-value">{value_text}</div></div>
     {status_html}
@@ -346,7 +384,7 @@ def finish(chart):
         chart.configure(background="#FFFFFF", padding={"left": 16, "right": 22, "top": 14, "bottom": 10})
         .configure_axis(labelColor="#55544D", titleColor="#55544D", gridColor="#E4DED2",
                         domain=False, tickColor="#E4DED2", labelFont=font, titleFont=font)
-        .configure_legend(labelFont=font, labelColor=INK, labelFontSize=13, symbolType="stroke", symbolStrokeWidth=4, symbolSize=260)
+        .configure_legend(labelFont=font, labelColor=INK, labelFontSize=13, symbolSize=160)
         .configure_view(strokeWidth=0)
     )
 
@@ -409,7 +447,7 @@ def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, sh
     lines = base.mark_line(strokeWidth=2.4).encode(
         y=alt.Y("Value:Q", title=y_title, scale=y_scale, axis=alt.Axis(format=y_format)),
         color=alt.Color("Series:N", scale=alt.Scale(domain=list(data.columns), range=colors),
-                        legend=alt.Legend(orient="top", title=None)),
+                        legend=alt.Legend(orient="top", title=None, symbolType="stroke", symbolStrokeWidth=4, symbolSize=300)),
         tooltip=[alt.Tooltip("Date:T"), "Series:N", alt.Tooltip("Value:Q", format=y_format)],
     )
     chart = lines
@@ -544,8 +582,8 @@ def stock_tab(ticker: str):
     show(f"""
 <div class="overview">
   <div class="ov-head">
-    <div class="ov-id"><div class="mono">{initials(ticker)}</div>
-      <div><div class="ov-name">{name}</div><div class="ov-sub">{ticker} &middot; 6-month analysis &middot; data as of {price.index[-1]:%b %d, %Y}</div></div></div>
+    <div class="ov-id"><div class="mono" style="font-size:{1.15 if len(ticker) <= 3 else 0.9}rem">{ticker}</div>
+      <div><div class="ov-name">{name}</div><div class="ov-sub">{ticker} &middot; 6-month analysis &middot; Latest trading date: {price.index[-1]:%b %d, %Y}</div></div></div>
     {badge(trend, TREND_KIND[trend])}
   </div>
   <div class="ov-grid">
@@ -559,12 +597,12 @@ def stock_tab(ticker: str):
 </div>""")
 
     # 01 Price & Trend Analysis
-    show(section("01", "Price &amp; Trend Analysis", "Closing price with the 20-day and 50-day moving averages, last 6 months"))
+    show(section("01", "Price &amp; Trend Analysis", "Adjusted closing price with 20-day and 50-day moving averages over 6 months"))
     chart_data = pd.DataFrame({"Closing price": price, "20-day MA": ma20, "50-day MA": ma50})
     st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", ["#1F3A33", "#C09A45", "#4F79A8"], shade_first=True))
 
     # 02 Momentum & Risk Indicators
-    show(section("02", "Momentum &amp; Risk Indicators", "How stretched the price is, and how much it swings"))
+    show(section("02", "Momentum &amp; Risk Indicators", "14-day RSI momentum and 20-day annualized volatility"))
     g1, g2 = st.columns(2, gap="medium")
     # The volatility scale is at least 0-60% and grows in steps of 20 if volatility is higher
     vol_max = max(60, int(np.ceil(vol_now * 100 / 20) * 20) + 20)
@@ -578,20 +616,46 @@ def stock_tab(ticker: str):
         "Volatility (20-day, annualized)", f"{vol_now:.1%}", badge(f"{vol_result} risk", VOL_KIND[vol_result]),
         vol_now * 100, vol_max,
         [(0, 25, GAUGE_BANDS[0], "Low"), (25, 40, GAUGE_BANDS[1], "Medium"), (40, vol_max, GAUGE_BANDS[2], "High")],
-        [0, 25, 40, vol_max], alt_color=True,
+        [0, 25, 40, vol_max], accent={'Low': FOREST, 'Medium': GOLD, 'High': BURGUNDY}[vol_result],
     ), g2)
 
     # 03 Trading Signal
-    show(section("03", "Trading Signal", "Buy, Sell or Hold from the combined indicators"))
+    show(section("03", "Trading Signal", "Rule-based Buy, Sell or Hold signal from trend, momentum and volatility"))
+    ok = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'
+    caution = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>'
+    neutral = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>'
+    trend_row = {
+        "Strong Uptrend": ("good", ok, "Price is above both moving averages, and the 20-day is above the 50-day."),
+        "Strong Downtrend": ("bad", caution, "Price is below both moving averages, and the 20-day is below the 50-day."),
+        "Mixed Trend": ("neutral", neutral, "Price and the two moving averages do not line up in one direction."),
+    }[trend]
+    rsi_row = {
+        "Neutral": ("good", ok, "RSI is between 30 and 70, so the price is neither overbought nor oversold."),
+        "Overbought": ("warn", caution, "RSI is above 70, so the recent rise may be overstretched."),
+        "Oversold": ("warn", caution, "RSI is below 30, so the recent fall may be overstretched."),
+    }[rsi_result]
+    vol_row = {
+        "Low": ("good", ok, "Historical volatility is below 25%."),
+        "Medium": ("neutral", neutral, "Historical volatility is between 25% and 40%."),
+        "High": ("bad", caution, "Historical volatility is above 40%, so price swings are large."),
+    }[vol_result]
+
+    def check_row(kind, icon, title, desc, value):
+        return (f'<div class="ck-row"><span class="ck-icon {kind}">{icon}</span>'
+                f'<div class="ck-text"><div class="ck-title">{title}</div><div class="ck-desc">{desc}</div></div>'
+                f'<div class="ck-val {kind}">{value}</div></div>')
+
     show(f"""
-<div class="verdict {CALL_KIND[call]}">
-  <div class="v-top">
-    <div class="v-left"><div class="kk">Recommendation</div><div class="v-call">{call}</div></div>
-    <div class="v-col"><div class="kk">Trend</div><div class="v">{trend}</div></div>
-    <div class="v-col"><div class="kk">RSI</div><div class="v">{rsi_now:.1f} &middot; {rsi_result}</div></div>
-    <div class="v-col"><div class="kk">Volatility</div><div class="v">{vol_now:.1%} &middot; {vol_result}</div></div>
+<div class="signal {CALL_KIND[call]}">
+  <div class="sg-k">Rule-based trading signal</div>
+  <div class="sg-call">{call.upper()}</div>
+  <div class="ck">
+    {check_row(trend_row[0], trend_row[1], "Trend", trend_row[2], trend)}
+    {check_row(rsi_row[0], rsi_row[1], "Momentum", rsi_row[2], f"{rsi_result} &middot; {rsi_now:.1f}")}
+    {check_row(vol_row[0], vol_row[1], "Volatility", vol_row[2], f"{vol_result} &middot; {vol_now:.1%}")}
   </div>
-  <div class="v-foot">The signals point to <b>{call.lower()}</b> because {reason}. This is a rule-based analytical signal, not investment advice.</div>
+  <div class="sg-sum">The combined indicators support a <b>{call}</b> signal under the defined analytical model: {reason}.</div>
+  <div class="sg-note">For educational purposes. Not investment advice.</div>
 </div>""")
 
     st.write("")
@@ -609,7 +673,7 @@ def stock_tab(ticker: str):
         )
 
     export = pd.DataFrame({"Close": price, "MA20": ma20, "MA50": ma50, "RSI14": rsi_series, "Daily return": price.pct_change()})
-    st.download_button(f"Download {ticker} analysis (CSV)", export.to_csv().encode(), f"{ticker}_analysis.csv", "text/csv")
+    st.download_button(f"Download {ticker} analysis (CSV)", export.to_csv().encode(), f"{ticker}_analysis.csv", "text/csv", icon=":material/download:")
 
 
 # ---------------------------------------------------------------------------
@@ -693,7 +757,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 <div class="metric-wrap">
   <div class="ov-head">
     <div><div class="ov-name">Portfolio Overview</div>
-      <div class="ov-sub">Past 12 months &middot; {returns.index[0]:%b %d, %Y} to {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%} &middot; Daily rebalanced</div></div>
+      <div class="ov-sub">1-year analysis &middot; Latest trading date: {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%} &middot; Daily rebalanced</div></div>
     {badge("Beat the market", "good") if beat else badge("Trailed the market", "bad")}
   </div>
   <div class="metric-grid">
@@ -709,7 +773,8 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 </div>""")
 
     st.write("")
-    donut_col, alloc_col = st.columns([2, 3], gap="large")
+    alloc_card = st.container(border=True, key="alloc_card")
+    donut_col, alloc_col = alloc_card.columns([2, 3], gap="large", vertical_alignment="center")
     with donut_col:
         mix = pd.DataFrame({"Ticker": tickers, "Weight": weights})
         arcs = alt.Chart(mix).mark_arc(innerRadius=78, outerRadius=130, stroke="#FFFFFF", strokeWidth=3).encode(
@@ -732,7 +797,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
              f'<div class="a-total"><span>Total</span><span>{sum(weights):.0%}</span></div></div>')
 
     # 01 Benchmark Comparison
-    show(section("01", "Benchmark Comparison", "The portfolio against the benchmark on return, risk and risk-adjusted return"))
+    show(section("01", "Benchmark Comparison", "Portfolio versus benchmark on return, volatility and Sharpe ratio"))
 
     def cell(text, wins):
         return f'<td class="win">{text}<span class="tag">BETTER</span></td>' if wins else f"<td>{text}</td>"
@@ -750,7 +815,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 </table>""")
 
     # 02 Historical Performance: growth of $1 is the largest chart on the page
-    show(section("02", "Historical Performance", "Growth of $1 invested in the portfolio and in the benchmark"))
+    show(section("02", "Historical Performance", "Growth of $1 invested in the portfolio and the benchmark over 1 year"))
     growth = pd.DataFrame({
         "Portfolio": (1 + port_returns).cumprod(),
         bench_label: (1 + bench_returns).cumprod(),
@@ -758,24 +823,31 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY]).properties(height=420))
 
     # 03 Individual Asset Performance
-    show(section("03", "Individual Asset Performance", "Return, risk and Sharpe ratio for every stock, the portfolio and the benchmark"))
-    bar_data = table["Total return"].rename_axis("Holding").reset_index()
+    show(section("03", "Individual Asset Performance", "Total return, volatility and Sharpe ratio by holding"))
+    bar_data = table["Total return"].rename(index={bench_label: benchmark}).rename_axis("Holding").reset_index()
     bar_data["Type"] = ["Stock"] * len(tickers) + ["Portfolio", "Benchmark"]
-    bars = (
-        alt.Chart(bar_data)
-        .mark_bar(cornerRadiusEnd=3)
-        .encode(
-            y=alt.Y("Holding:N", sort=list(bar_data["Holding"]), title=None,
-                    axis=alt.Axis(labelOverlap=False, labelLimit=220)),
-            x=alt.X("Total return:Q", title="Total return", axis=alt.Axis(format="%")),
-            color=alt.Color("Type:N",
-                            scale=alt.Scale(domain=["Stock", "Portfolio", "Benchmark"],
-                                            range=["#8FAE9F", FOREST, BURGUNDY]),
-                            legend=alt.Legend(orient="top", title=None)),
-            tooltip=["Holding", alt.Tooltip("Total return:Q", format=".2%")],
-        )
-        .properties(height=320)
+    bar_data["Label"] = bar_data["Total return"].map(lambda v: f"{v:+.2%}")
+    bar_data["Pos"] = np.where(bar_data["Total return"] >= 0, "right", "left")
+    lo_x = min(0.0, bar_data["Total return"].min()) * 1.25
+    hi_x = max(0.0, bar_data["Total return"].max()) * 1.25
+    base = alt.Chart(bar_data).encode(
+        y=alt.Y("Holding:N", sort=list(bar_data["Holding"]), title=None,
+                axis=alt.Axis(labelOverlap=False, labelLimit=220, labelFontSize=13, labelColor=INK, ticks=False)),
+        x=alt.X("Total return:Q", title=None, scale=alt.Scale(domain=[lo_x, hi_x], nice=False),
+                axis=alt.Axis(format="%", tickCount=5)),
     )
+    bar_marks = base.mark_bar(cornerRadiusEnd=4, height=26).encode(
+        color=alt.Color("Type:N",
+                        scale=alt.Scale(domain=["Stock", "Portfolio", "Benchmark"], range=["#8FAE9F", FOREST, BURGUNDY]),
+                        legend=alt.Legend(orient="top", title=None, symbolType="square", symbolSize=180)),
+        tooltip=["Holding", alt.Tooltip("Total return:Q", format="+.2%")],
+    )
+    pos_labels = base.transform_filter(alt.datum["Total return"] >= 0).mark_text(
+        align="left", dx=8, font="Inter", fontSize=13, fontWeight="bold", color=INK).encode(text="Label:N")
+    neg_labels = base.transform_filter(alt.datum["Total return"] < 0).mark_text(
+        align="right", dx=-8, font="Inter", fontSize=13, fontWeight="bold", color=INK).encode(text="Label:N")
+    bars = alt.layer(bar_marks, pos_labels, neg_labels).properties(height=340)
+    st.caption("Total return over the analysis period.")
     st.altair_chart(finish(bars))
 
     display = table.rename_axis("Holding").reset_index()
@@ -804,10 +876,10 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     )
     st.dataframe(styled, hide_index=True)
     st.download_button("Download performance table (CSV)", display.to_csv(index=False).encode(),
-                       "portfolio_performance.csv", "text/csv")
+                       "portfolio_performance.csv", "text/csv", icon=":material/download:")
 
     # 04 Daily Returns (rubric: display daily returns for stocks, portfolio and benchmark)
-    show(section("04", "Daily Returns", "Percent change from one trading day to the next"))
+    show(section("04", "Daily Returns", "Day-over-day percentage change for each holding, the portfolio and the benchmark"))
     daily = stock_returns.copy()
     daily["Portfolio"] = port_returns
     daily[bench_label] = bench_returns
@@ -824,7 +896,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
                 x=alt.X("Date:T", title=None),
                 y=alt.Y("Return:Q", title="Portfolio daily return", axis=alt.Axis(format=".1%")),
                 color=alt.Color("Day:N", scale=alt.Scale(domain=["Up day", "Down day"], range=[FOREST, BURGUNDY]),
-                                legend=alt.Legend(orient="top", title=None)),
+                                legend=alt.Legend(orient="top", title=None, symbolType="square", symbolSize=180)),
                 tooltip=[alt.Tooltip("Date:T"), alt.Tooltip("Return:Q", format="+.2%")],
             )
             .properties(height=330)
@@ -857,10 +929,10 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
             full.style.map(red_green, subset=list(daily.columns)).format({c: "{:+.2%}" for c in daily.columns}),
             hide_index=True, height=360,
         )
-        st.download_button("Download daily returns (CSV)", daily.to_csv().encode(), "daily_returns.csv", "text/csv")
+        st.download_button("Download daily returns (CSV)", daily.to_csv().encode(), "daily_returns.csv", "text/csv", icon=":material/download:")
 
     # 05 Financial Interpretation
-    show(section("05", "Financial Interpretation", "Plain-English reading of the results"))
+    show(section("05", "Financial Interpretation", "Summary of performance, risk and risk-adjusted return"))
     icons = {'up': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', 'down': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>', 'shield': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>', 'gauge': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3-4 3 2 4-6"/></svg>'}
 
     def insight(kind, icon, label, head, body):
@@ -929,35 +1001,39 @@ default_portfolio = [("AAPL", 20), ("MSFT", 20), ("JPM", 20), ("JNJ", 20), ("XOM
 
 with st.sidebar:
     if page == "stock":
-        show('<div class="side-kicker">Part 1</div><div class="side-title">Stock Analysis</div><div class="side-rule"></div>')
+        show('<div class="side-kicker">Analysis settings</div><div class="side-title">Stock Analysis</div><div class="side-rule"></div>')
         with st.form("stock_form", border=False):
-            stock_ticker = clean_ticker(st.text_input("Stock ticker", "AAPL", key="stock_ticker"))
-            show('<div class="side-row"><span>Analysis period</span><b>6 months</b></div>')
-            st.form_submit_button("Analyze stock", use_container_width=True)
-        st.caption("Type a ticker symbol, then select Analyze stock.")
+            stock_ticker = clean_ticker(st.text_input("Stock ticker", "AAPL", key="stock_ticker",
+                                                      icon=":material/search:", placeholder="Ticker symbol"))
+            show('<div class="side-hint">Examples: AAPL, MSFT, TSLA</div>'
+                 '<div class="side-row"><span>Analysis period</span><b>6 months</b></div>')
+            st.form_submit_button("Analyze Stock", use_container_width=True)
     else:
-        show('<div class="side-kicker">Part 2</div><div class="side-title">Portfolio Setup</div><div class="side-rule"></div>')
+        show('<div class="side-kicker">Analysis settings</div><div class="side-title">Portfolio Setup</div><div class="side-rule"></div>')
         with st.form("portfolio_form", border=False):
+            show('<div class="side-cols"><span>Stock ticker</span><span>Weight (%)</span></div>')
             tickers, weights = [], []
             for i, (default_ticker, default_weight) in enumerate(default_portfolio, start=1):
                 col_t, col_w = st.columns([2, 1])
-                tickers.append(clean_ticker(col_t.text_input(f"Holding {i}", default_ticker, key=f"ticker_{i}")))
+                tickers.append(clean_ticker(col_t.text_input(f"Holding {i}", default_ticker, key=f"ticker_{i}",
+                                                             label_visibility="collapsed")))
                 weights.append(col_w.number_input(
-                    "Weight %", min_value=0, max_value=100, value=default_weight,
-                    step=5, key=f"weight_{i}",
+                    f"Weight {i} (%)", min_value=0, max_value=100, value=default_weight,
+                    step=5, key=f"weight_{i}", label_visibility="collapsed",
                 ) / 100)
+            total_weight = sum(weights)
+            if abs(total_weight - 1) <= 0.001:
+                show(f'<div class="side-total ok"><span>Total allocation</span><b>&#10003; {total_weight:.0%}</b></div>')
+            else:
+                show(f'<div class="side-total bad"><span>Total allocation</span><b>{total_weight:.0%} &middot; must be 100%</b></div>')
             benchmark = clean_ticker(st.text_input("Benchmark", "SPY", key="benchmark"))
             risk_free = st.number_input(
-                "Risk-free rate %", min_value=0.0, max_value=20.0, value=4.0, step=0.25, format="%.2f",
+                "Risk-free rate (%)", min_value=0.0, max_value=20.0, value=4.0, step=0.25, format="%.2f",
                 key="risk_free", help="Annual rate used in the Sharpe ratio, for example a U.S. Treasury yield.",
             ) / 100
-            st.form_submit_button("Analyze portfolio", use_container_width=True)
-
-        total_weight = sum(weights)
-        if abs(total_weight - 1) <= 0.001:
-            show(f'<div class="wt ok">Total allocation: {total_weight:.0%}</div>')
-        else:
-            show(f'<div class="wt bad">Total allocation: {total_weight:.0%} (must be 100%)</div>')
+            show('<div class="side-row"><span>Analysis period</span><b>1 year</b></div>')
+            st.form_submit_button("Analyze Portfolio", use_container_width=True)
+    show('<div class="side-foot">Market data by Yahoo Finance</div>')
 
 if page == "stock":
     if not stock_ticker:
