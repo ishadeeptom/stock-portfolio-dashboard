@@ -387,7 +387,11 @@ st.markdown(
 .side-hold b { color: #FFFFFF; font-size: .95rem; display: block; }
 .side-hold span { color: #B9CBC3; font-size: .75rem; }
 
-[data-testid="stSidebar"] [data-testid="stMultiSelect"] [role="group"] > span { background-color: #E3C27A !important; color: #1F3A33 !important; border-radius: 6px; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] [role="group"] > span { background-color: #E3C27A !important; color: #1F3A33 !important; border-radius: 6px;
+  padding: 2px 8px !important; margin: 3px 4px 3px 0 !important; font-size: .82rem !important; height: auto !important; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > [role="group"] { flex-wrap: nowrap !important; align-items: flex-start; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > [role="group"] > div { flex: 1 1 auto; min-width: 0; }
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > [role="group"] > button { margin-top: 6px; flex: 0 0 auto; }
 [data-testid="stSidebar"] [data-testid="stMultiSelect"] [role="group"] > span * { color: #1F3A33 !important; background: transparent !important;
   -webkit-text-fill-color: #1F3A33 !important; font-weight: 700; }
 [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div,
@@ -1262,12 +1266,12 @@ with st.sidebar:
         options = sorted(set(TICKER_CHOICES) | set(saved["holdings"]))
         try:
             picked = st.multiselect(
-                "Holdings", options, default=saved["holdings"], key="w_holdings", format_func=label_for,
+                "Holdings", options, default=saved["holdings"], key="w_holdings",
                 accept_new_options=True, max_selections=MAX_HOLDINGS, placeholder="Search or type tickers",
                 help="Pick 2 to 10 holdings. The assignment uses 5. Type any ticker that is not in the list.")
         except TypeError:
             picked = st.multiselect("Holdings", options, default=saved["holdings"], key="w_holdings",
-                                    format_func=label_for, max_selections=MAX_HOLDINGS)
+                                    max_selections=MAX_HOLDINGS)
         picked = list(dict.fromkeys(clean_ticker(t) for t in picked if t and t.strip()))
 
         # When the list of holdings changes, split the weights evenly; otherwise keep the user's weights
