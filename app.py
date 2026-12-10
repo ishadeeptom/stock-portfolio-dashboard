@@ -224,6 +224,55 @@ st.markdown(
 .overall.good { background: #EEF5EF; color: #24493F; border-color: #D3E4D8; }
 .overall.warn { background: #FDF8EC; color: #6B4A0C; border-color: #F0E2BE; }
 .overall.bad  { background: #F8ECEC; color: #7A2630; border-color: #EDD3D3; }
+
+/* ---------- navigation (segmented control) ---------- */
+[data-testid="stButtonGroup"] button { border-radius: 10px !important; padding: 10px 20px !important; border: 1px solid var(--line) !important;
+  background: var(--paper) !important; color: var(--ink) !important; font-family: var(--sans); font-weight: 700; }
+[data-testid="stButtonGroup"] button p { color: var(--ink) !important; font-weight: 700; font-size: .95rem; }
+[data-testid="stButtonGroup"] button[kind$="Active"], [data-testid="stButtonGroup"] button[aria-checked="true"] {
+  background: #1F3A33 !important; border-color: #1F3A33 !important; }
+[data-testid="stButtonGroup"] button[kind$="Active"] *, [data-testid="stButtonGroup"] button[aria-checked="true"] * { color: #FFFFFF !important; }
+[data-testid="stButtonGroup"] button * { color: var(--ink); }
+
+/* ---------- sidebar form and analyze button ---------- */
+[data-testid="stSidebar"] [data-testid="stForm"] { border: none; padding: 0; }
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button {
+  width: 100%; background: #E3C27A !important; color: #1F3A33 !important; border: none !important; border-radius: 8px;
+  padding: 12px 0; font-weight: 800; }
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button p { color: #1F3A33 !important; font-weight: 800; font-size: 1rem; }
+.side-row { display: flex; justify-content: space-between; font-family: var(--sans); font-size: .9rem; color: #D9E2DC;
+  padding: 8px 0; border-top: 1px solid #3A5F55; }
+.side-row b { color: #FFFFFF; }
+.side-row b.gold { color: #E3C27A; }
+
+/* ---------- overview cards ---------- */
+.overview { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; margin-top: 18px; }
+.ov-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.ov-id { display: flex; align-items: center; gap: 14px; }
+.mono { width: 52px; height: 52px; border-radius: 12px; background: #1F3A33; color: #E3C27A; display: flex; align-items: center;
+  justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
+.ov-name { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.ov-sub { font-family: var(--sans); font-size: .88rem; color: var(--muted); margin-top: 2px; }
+.ov-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.ov-grid.four { grid-template-columns: repeat(2, 1fr); }
+.ov-cell { padding: 18px 4px 16px 0; border-bottom: 1px solid var(--line); }
+.ov-grid .ov-cell:nth-last-child(-n+3) { border-bottom: none; }
+.ov-grid.four .ov-cell:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
+.ov-grid.four .ov-cell:nth-last-child(-n+2) { border-bottom: none; }
+.ov-k { font-family: var(--sans); font-size: .85rem; color: var(--muted); font-weight: 600; }
+.ov-v { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--ink); margin: 4px 0 2px; line-height: 1.15; }
+.ov-v.good { color: var(--forest); } .ov-v.bad { color: var(--burgundy); } .ov-v.warn { color: #8A6420; }
+.ov-d { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+.ov-d.good { color: var(--forest); font-weight: 600; } .ov-d.bad { color: var(--burgundy); font-weight: 600; }
+.alloc { font-family: var(--sans); }
+.alloc .a-title { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.alloc .a-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+.alloc .a-row:last-child { border-bottom: none; }
+.alloc .a-row .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 10px; vertical-align: middle; }
+.alloc .a-row b { color: var(--ink); } .alloc .a-row span.n { color: var(--muted); margin-left: 8px; font-size: .85rem; }
+.alloc .a-row .w { font-family: var(--serif); font-weight: 700; color: var(--ink); font-size: 1.05rem; }
+.alloc .a-total { display: flex; justify-content: space-between; padding: 10px 0 0; border-top: 2px solid var(--ink); font-weight: 800; margin-top: 4px; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -432,6 +481,11 @@ def vs_average(price: float, average: float) -> str:
     return f"Price {abs(gap):.1%} {'above' if gap >= 0 else 'below'}"
 
 
+def initials(ticker: str) -> str:
+    """Two-letter badge text, e.g. AAPL -> AA."""
+    return ticker.replace("-", "")[:2]
+
+
 def stock_tab(ticker: str):
     # Step 1-2: download 6 months of data and use the closing prices
     with st.spinner(f"Loading 6 months of prices for {ticker}..."):
@@ -465,31 +519,37 @@ def stock_tab(ticker: str):
 
     # Step 9: recommendation
     call, reason = recommend(trend, rsi_result, vol_result)
+    call_note = {"Buy": "Indicators line up", "Sell": "Indicators point down", "Hold": "Mixed indicators"}[call]
 
-    # Headline panel
+    def gap_note(avg):
+        gap = current / avg - 1
+        return f'<div class="ov-d {"good" if gap >= 0 else "bad"}">Price {abs(gap):.1%} {"above" if gap >= 0 else "below"}</div>'
+
+    name = COMPANY_NAMES.get(ticker, ticker)
     show(f"""
-<div class="panel">
-  <div>
-    <div class="p-kicker">{ticker} &middot; latest close</div>
-    <div class="p-big">${current:,.2f}</div>
-    <div class="p-desc">{badge(trend, TREND_KIND[trend])}<span>{TREND_TEXT[trend]}</span></div>
-    <div class="asof">Data as of {price.index[-1]:%b %d, %Y} &middot; {len(price)} trading days</div>
+<div class="overview">
+  <div class="ov-head">
+    <div class="ov-id"><div class="mono">{initials(ticker)}</div>
+      <div><div class="ov-name">{name}</div><div class="ov-sub">{ticker} &middot; 6-month analysis &middot; data as of {price.index[-1]:%b %d, %Y}</div></div></div>
+    {badge(trend, TREND_KIND[trend])}
   </div>
-  <div class="p-stats">
-    <div class="p-stat"><div class="k">20-day moving average</div><div class="v">${ma20_now:,.2f}</div>
-      <div class="d">{vs_average(current, ma20_now)}</div></div>
-    <div class="p-stat"><div class="k">50-day moving average</div><div class="v">${ma50_now:,.2f}</div>
-      <div class="d">{vs_average(current, ma50_now)}</div></div>
+  <div class="ov-grid">
+    <div class="ov-cell"><div class="ov-k">Latest closing price</div><div class="ov-v">${current:,.2f}</div><div class="ov-d">{len(price)} trading days</div></div>
+    <div class="ov-cell"><div class="ov-k">20-day MA</div><div class="ov-v">${ma20_now:,.2f}</div>{gap_note(ma20_now)}</div>
+    <div class="ov-cell"><div class="ov-k">50-day MA</div><div class="ov-v">${ma50_now:,.2f}</div>{gap_note(ma50_now)}</div>
+    <div class="ov-cell"><div class="ov-k">RSI (14-day)</div><div class="ov-v">{rsi_now:.1f}</div><div class="ov-d">{rsi_result}</div></div>
+    <div class="ov-cell"><div class="ov-k">Annualized volatility</div><div class="ov-v">{vol_now:.1%}</div><div class="ov-d {VOL_KIND[vol_result] if vol_result != 'Medium' else ''}">{vol_result} risk</div></div>
+    <div class="ov-cell"><div class="ov-k">Trading signal</div><div class="ov-v {CALL_KIND[call]}">{call.upper()}</div><div class="ov-d">{call_note}</div></div>
   </div>
 </div>""")
 
-    # 01 Trend chart
-    show(section("01", "Trend", "Closing price with the 20-day and 50-day moving averages, last 6 months"))
+    # 01 Price & Trend Analysis
+    show(section("01", "Price &amp; Trend Analysis", "Closing price with the 20-day and 50-day moving averages, last 6 months"))
     chart_data = pd.DataFrame({"Close": price, "20-day MA": ma20, "50-day MA": ma50})
     st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", [INK, BURGUNDY, FOREST], shade_first=True))
 
-    # 02 Momentum and risk gauges
-    show(section("02", "Momentum and risk", "How stretched the price is, and how much it swings"))
+    # 02 Momentum & Risk Indicators
+    show(section("02", "Momentum &amp; Risk Indicators", "How stretched the price is, and how much it swings"))
     g1, g2 = st.columns(2, gap="medium")
     show(gauge_card(
         "RSI (14-day momentum)", f"{rsi_now:.1f}", badge(rsi_result, RSI_KIND[rsi_result]),
@@ -504,8 +564,8 @@ def stock_tab(ticker: str):
         [0, 25, 40, 60], alt_color=True,
     ), g2)
 
-    # 03 Verdict scoreboard
-    show(section("03", "Verdict", "Buy, Sell or Hold from the combined signals"))
+    # 03 Trading Signal
+    show(section("03", "Trading Signal", "Buy, Sell or Hold from the combined indicators"))
     show(f"""
 <div class="verdict {CALL_KIND[call]}">
   <div class="v-top">
@@ -530,6 +590,9 @@ def stock_tab(ticker: str):
             """
         )
 
+    export = pd.DataFrame({"Close": price, "MA20": ma20, "MA50": ma50, "RSI14": rsi_series, "Daily return": price.pct_change()})
+    st.download_button(f"Download {ticker} analysis (CSV)", export.to_csv().encode(), f"{ticker}_analysis.csv", "text/csv")
+
 
 # ---------------------------------------------------------------------------
 # PART 2 CALCULATIONS: portfolio
@@ -549,6 +612,14 @@ def performance(daily: pd.Series, risk_free: float) -> dict:
     }
 
 
+DONUT_COLORS = ["#24493F", "#4A7A68", "#8FA89D", "#C4A464", "#94565B"]
+
+
+def pp(diff: float) -> str:
+    """Difference between two returns in percentage points, e.g. +14.38 pp."""
+    return f"{diff * 100:+.2f} pp"
+
+
 def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float, total_weight: float):
     # Input checks
     problems = []
@@ -557,7 +628,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     if len(set(tickers)) < len(tickers):
         problems.append("Portfolio tickers must all be different.")
     if abs(total_weight - 1) > 0.001:
-        problems.append(f"The weights total {total_weight:.2f}. They must total 1.00.")
+        problems.append(f"The weights total {total_weight:.0%}. They must total 100%.")
     if not benchmark:
         problems.append("Enter a benchmark ticker in the sidebar.")
     if problems:
@@ -599,86 +670,98 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     more_risky = port["Annualized volatility"] > bench["Annualized volatility"]
     more_efficient = port["Sharpe ratio"] > bench["Sharpe ratio"]
 
-    # Headline panel
+    # Portfolio Overview: key metrics on the left, allocation donut on the right
     show(f"""
-<div class="panel alt">
-  <div>
-    <div class="p-kicker">Portfolio vs. {benchmark} &middot; past 12 months</div>
-    <div class="p-big" style="color:{FOREST if beat else BURGUNDY}">{relative:+.2%}</div>
-    <div class="p-desc">{badge("Beat the market", "good") if beat else badge("Trailed the market", "bad")}
-      <span>Difference in total return between the portfolio and {benchmark}.</span></div>
-    <div class="asof">{returns.index[0]:%b %d, %Y} to {returns.index[-1]:%b %d, %Y} &middot; {len(returns)} trading days</div>
+<div class="overview">
+  <div class="ov-head">
+    <div><div class="ov-name">Portfolio Overview</div>
+      <div class="ov-sub">Past 12 months &middot; {returns.index[0]:%b %d, %Y} to {returns.index[-1]:%b %d, %Y} &middot; Benchmark: {benchmark} &middot; Risk-free rate: {risk_free:.2%}</div></div>
+    {badge("Beat the market", "good") if beat else badge("Trailed the market", "bad")}
   </div>
-  <div class="p-stats">
-    <div class="p-stat"><div class="k">Portfolio total return</div><div class="v">{port['Total return']:.2%}</div>
-      <div class="d">Five stocks, weighted</div></div>
-    <div class="p-stat"><div class="k">{benchmark} total return</div><div class="v">{bench['Total return']:.2%}</div>
-      <div class="d">The market benchmark</div></div>
+  <div class="ov-grid four">
+    <div class="ov-cell"><div class="ov-k">Portfolio return</div><div class="ov-v {'good' if port['Total return'] >= 0 else 'bad'}">{port['Total return']:+.2%}</div>
+      <div class="ov-d">Benchmark: {bench['Total return']:+.2%}</div></div>
+    <div class="ov-cell"><div class="ov-k">{'Outperformance' if beat else 'Underperformance'}</div><div class="ov-v {'good' if beat else 'bad'}">{pp(relative)}</div>
+      <div class="ov-d">Relative to {benchmark}</div></div>
+    <div class="ov-cell"><div class="ov-k">Annualized volatility</div><div class="ov-v">{port['Annualized volatility']:.2%}</div>
+      <div class="ov-d">Benchmark: {bench['Annualized volatility']:.2%}</div></div>
+    <div class="ov-cell"><div class="ov-k">Sharpe ratio</div><div class="ov-v">{port['Sharpe ratio']:.2f}</div>
+      <div class="ov-d">Benchmark: {bench['Sharpe ratio']:.2f}</div></div>
   </div>
 </div>""")
 
-    # 01 Portfolio mix (shows the inputs)
-    show(section("01", "Portfolio mix", f"Weights used for each stock. Benchmark: {benchmark}. Risk-free rate: {risk_free:.2%}."))
-    cards = "".join(
-        f"""<div class="holding"><div class="h-k">Holding {i}</div><div class="h-t">{t}</div>
-<div class="h-n">{COMPANY_NAMES.get(t, "")}</div>
-<div class="h-w"><span>Weight</span><b>{wt:.0%}</b></div>
-<div class="h-bar"><div style="width:{wt * 100}%"></div></div></div>"""
-        for i, (t, wt) in enumerate(zip(tickers, weights), start=1)
-    )
-    show(f'<div class="holdings">{cards}</div>')
+    st.write("")
+    donut_col, alloc_col = st.columns([2, 3], gap="large")
+    with donut_col:
+        mix = pd.DataFrame({"Ticker": tickers, "Weight": weights})
+        arcs = alt.Chart(mix).mark_arc(innerRadius=78, outerRadius=130, stroke="#FFFFFF", strokeWidth=3).encode(
+            theta=alt.Theta("Weight:Q", stack=True),
+            color=alt.Color("Ticker:N", scale=alt.Scale(domain=tickers, range=DONUT_COLORS), legend=None),
+            order=alt.Order("order:Q"),
+            tooltip=["Ticker", alt.Tooltip("Weight:Q", format=".0%")],
+        ).transform_calculate(order="indexof(" + str(tickers) + ", datum.Ticker)")
+        center = alt.Chart(pd.DataFrame({"t": [str(len(tickers))], "s": ["Holdings"]}))
+        big = center.mark_text(fontSize=40, fontWeight="bold", font="Source Serif 4", color=INK, dy=-8).encode(text="t:N")
+        small = center.mark_text(fontSize=14, font="Inter", color="#55544D", dy=24).encode(text="s:N")
+        st.altair_chart(finish(alt.layer(arcs, big, small).properties(height=300)))
+    with alloc_col:
+        rows_html = "".join(
+            f'<div class="a-row"><span><span class="dot" style="background:{DONUT_COLORS[i]}"></span><b>{t}</b>'
+            f'<span class="n">{COMPANY_NAMES.get(t, "")}</span></span><span class="w">{wt:.0%}</span></div>'
+            for i, (t, wt) in enumerate(zip(tickers, weights))
+        )
+        show(f'<div class="alloc"><div class="a-title">Portfolio Allocation</div>{rows_html}'
+             f'<div class="a-total"><span>Total</span><span>{sum(weights):.0%}</span></div></div>')
 
-    # 02 Head-to-head scorecard
-    show(section("02", "Head-to-head", "The portfolio against the benchmark on return, risk and risk-adjusted return"))
+    # 01 Benchmark Comparison
+    show(section("01", "Benchmark Comparison", "The portfolio against the benchmark on return, risk and risk-adjusted return"))
 
     def cell(text, wins):
         return f'<td class="win">{text}<span class="tag">BETTER</span></td>' if wins else f"<td>{text}</td>"
 
-    port_ret_better = port["Total return"] > bench["Total return"]
     port_vol_better = port["Annualized volatility"] < bench["Annualized volatility"]
-    port_sharpe_better = port["Sharpe ratio"] > bench["Sharpe ratio"]
     show(f"""
 <table class="h2h">
   <tr><th>Measure</th><th>Portfolio</th><th>{benchmark}</th></tr>
   <tr><td class="metric">Total return<span>Higher is better</span></td>
-      {cell(f"{port['Total return']:.2%}", port_ret_better)}{cell(f"{bench['Total return']:.2%}", not port_ret_better)}</tr>
+      {cell(f"{port['Total return']:+.2%}", beat)}{cell(f"{bench['Total return']:+.2%}", not beat)}</tr>
   <tr><td class="metric">Annualized volatility<span>Lower is better (less risk)</span></td>
       {cell(f"{port['Annualized volatility']:.2%}", port_vol_better)}{cell(f"{bench['Annualized volatility']:.2%}", not port_vol_better)}</tr>
   <tr><td class="metric">Sharpe ratio<span>Higher is better (return per unit of risk)</span></td>
-      {cell(f"{port['Sharpe ratio']:.2f}", port_sharpe_better)}{cell(f"{bench['Sharpe ratio']:.2f}", not port_sharpe_better)}</tr>
+      {cell(f"{port['Sharpe ratio']:.2f}", more_efficient)}{cell(f"{bench['Sharpe ratio']:.2f}", not more_efficient)}</tr>
 </table>""")
 
-    # 03 Charts
-    show(section("03", "Performance over time", "How $1 grew, and how each holding did over the year"))
-    left, right = st.columns([3, 2], gap="medium")
-    with left:
-        growth = pd.DataFrame({
-            "Portfolio": (1 + port_returns).cumprod(),
-            bench_label: (1 + bench_returns).cumprod(),
-        })
-        st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY]))
-    with right:
-        bar_data = table["Total return"].rename_axis("Holding").reset_index()
-        bar_data["Type"] = ["Stock"] * len(tickers) + ["Portfolio", "Benchmark"]
-        bars = (
-            alt.Chart(bar_data)
-            .mark_bar(cornerRadiusEnd=3)
-            .encode(
-                y=alt.Y("Holding:N", sort=list(bar_data["Holding"]), title=None),
-                x=alt.X("Total return:Q", title="Total return", axis=alt.Axis(format="%")),
-                color=alt.Color("Type:N",
-                                scale=alt.Scale(domain=["Stock", "Portfolio", "Benchmark"],
-                                                range=["#8FAE9F", FOREST, BURGUNDY]),
-                                legend=alt.Legend(orient="top", title=None)),
-                tooltip=["Holding", alt.Tooltip("Total return:Q", format=".2%")],
-            )
-            .properties(height=330)
-        )
-        st.altair_chart(finish(bars))
+    # 02 Historical Performance: growth of $1 is the largest chart on the page
+    show(section("02", "Historical Performance", "Growth of $1 invested in the portfolio and in the benchmark"))
+    growth = pd.DataFrame({
+        "Portfolio": (1 + port_returns).cumprod(),
+        bench_label: (1 + bench_returns).cumprod(),
+    })
+    st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY]).properties(height=420))
 
-    # 04 Holdings table
-    show(section("04", "Holding by holding", "Return, risk and Sharpe ratio for every stock, the portfolio and the benchmark"))
+    # 03 Individual Asset Performance
+    show(section("03", "Individual Asset Performance", "Return, risk and Sharpe ratio for every stock, the portfolio and the benchmark"))
+    bar_data = table["Total return"].rename_axis("Holding").reset_index()
+    bar_data["Type"] = ["Stock"] * len(tickers) + ["Portfolio", "Benchmark"]
+    bars = (
+        alt.Chart(bar_data)
+        .mark_bar(cornerRadiusEnd=3)
+        .encode(
+            y=alt.Y("Holding:N", sort=list(bar_data["Holding"]), title=None,
+                    axis=alt.Axis(labelOverlap=False, labelLimit=220)),
+            x=alt.X("Total return:Q", title="Total return", axis=alt.Axis(format="%")),
+            color=alt.Color("Type:N",
+                            scale=alt.Scale(domain=["Stock", "Portfolio", "Benchmark"],
+                                            range=["#8FAE9F", FOREST, BURGUNDY]),
+                            legend=alt.Legend(orient="top", title=None)),
+            tooltip=["Holding", alt.Tooltip("Total return:Q", format=".2%")],
+        )
+        .properties(height=320)
+    )
+    st.altair_chart(finish(bars))
+
     display = table.rename_axis("Holding").reset_index()
+    display.insert(1, "Company", [COMPANY_NAMES.get(t, "") for t in tickers] + ["Weighted portfolio", COMPANY_NAMES.get(benchmark, "Benchmark")])
 
     def highlight(row):
         if row["Holding"] == "Portfolio":
@@ -702,25 +785,15 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
         })
     )
     st.dataframe(styled, hide_index=True)
+    st.download_button("Download performance table (CSV)", display.to_csv(index=False).encode(),
+                       "portfolio_performance.csv", "text/csv")
 
-    # 05 Daily returns (rubric: display daily returns for stocks, portfolio and benchmark)
-    show(section("05", "Daily returns", "Percent change from one trading day to the next, most recent 10 days first"))
+    # 04 Daily Returns (rubric: display daily returns for stocks, portfolio and benchmark)
+    show(section("04", "Daily Returns", "Percent change from one trading day to the next"))
     daily = stock_returns.copy()
     daily["Portfolio"] = port_returns
     daily[bench_label] = bench_returns
-    recent = daily.tail(10).iloc[::-1]
-    recent.index = recent.index.strftime("%a %b %d")
-    recent = recent.rename_axis("Date").reset_index()
 
-    def red_green(value):
-        if not isinstance(value, float):
-            return ""
-        return f"color: {BURGUNDY}" if value < 0 else f"color: {FOREST}"
-
-    st.dataframe(
-        recent.style.map(red_green, subset=list(daily.columns)).format({c: "{:+.2%}" for c in daily.columns}),
-        hide_index=True,
-    )
     d_left, d_right = st.columns([3, 2], gap="medium")
     with d_left:
         # Bars for the portfolio's last 60 trading days: green for up days, burgundy for down days
@@ -753,21 +826,36 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
         )
         st.caption("Up days: share of trading days with a positive return.")
 
-    # 06 Interpretation
-    show(section("06", "What it means", "Plain-English reading of the results"))
+    def red_green(value):
+        if not isinstance(value, float):
+            return ""
+        return f"color: {BURGUNDY}" if value < 0 else f"color: {FOREST}"
+
+    with st.expander(f"Daily returns table: every stock, the portfolio and {benchmark} ({len(daily)} trading days)", expanded=True):
+        full = daily.iloc[::-1].copy()
+        full.index = full.index.strftime("%a %b %d, %Y")
+        full = full.rename_axis("Date").reset_index()
+        st.dataframe(
+            full.style.map(red_green, subset=list(daily.columns)).format({c: "{:+.2%}" for c in daily.columns}),
+            hide_index=True, height=360,
+        )
+        st.download_button("Download daily returns (CSV)", daily.to_csv().encode(), "daily_returns.csv", "text/csv")
+
+    # 05 Financial Interpretation
+    show(section("05", "Financial Interpretation", "Plain-English reading of the results"))
     i1, i2, i3 = st.columns(3, gap="medium")
     show(f"""<div class="insight {'good' if beat else 'bad'}"><div class="i-k">Return</div>
-<div class="i-head">{'Beat' if beat else 'Trailed'} the market</div>
-<div class="i-body">The portfolio {'beat' if beat else 'trailed'} {benchmark} by {abs(relative):.2%}
-({port['Total return']:.2%} vs. {bench['Total return']:.2%}).</div></div>""", i1)
+<div class="i-head">{'Outperformed' if beat else 'Underperformed'} the market</div>
+<div class="i-body">The portfolio {'beat' if beat else 'trailed'} {benchmark} by {abs(relative) * 100:.2f} percentage points
+({port['Total return']:+.2%} vs. {bench['Total return']:+.2%}).</div></div>""", i1)
     show(f"""<div class="insight {'warn' if more_risky else 'good'}"><div class="i-k">Risk</div>
-<div class="i-head">{'More' if more_risky else 'Less'} risky</div>
-<div class="i-body">The portfolio's volatility was {port['Annualized volatility']:.2%}
+<div class="i-head">{'More' if more_risky else 'Less'} risky than the benchmark</div>
+<div class="i-body">The portfolio's annualized volatility was {port['Annualized volatility']:.2%}
 vs. {bench['Annualized volatility']:.2%} for {benchmark}.</div></div>""", i2)
     show(f"""<div class="insight {'good' if more_efficient else 'bad'}"><div class="i-k">Risk-adjusted</div>
 <div class="i-head">{'More' if more_efficient else 'Less'} efficient</div>
 <div class="i-body">Sharpe ratio of {port['Sharpe ratio']:.2f} vs. {bench['Sharpe ratio']:.2f}:
-the portfolio earned {'more' if more_efficient else 'less'} return for each unit of risk.</div></div>""", i3)
+the portfolio earned {'more' if more_efficient else 'less'} excess return for each unit of risk.</div></div>""", i3)
 
     if beat and more_efficient:
         show('<div class="overall good">Overall: the portfolio performed well relative to the market.</div>')
@@ -782,6 +870,7 @@ the portfolio earned {'more' if more_efficient else 'less'} return for each unit
             f"""
 - **Portfolio returns:** weighted sum of each stock's daily return, with weights held constant (rebalanced daily).
 - **Total return:** growth over the year, calculated as the product of (1 + daily return) − 1.
+- **Outperformance:** portfolio total return minus benchmark total return, in percentage points (pp).
 - **Annualized return:** average daily return × 252.
 - **Annualized volatility:** standard deviation of daily returns × √252.
 - **Sharpe ratio:** (annualized return − risk-free rate) ÷ annualized volatility.
@@ -791,7 +880,7 @@ the portfolio earned {'more' if more_efficient else 'less'} return for each unit
 
 
 # ---------------------------------------------------------------------------
-# SIDEBAR INPUTS AND PAGE LAYOUT
+# PAGE LAYOUT: header, navigation, and a sidebar that matches the selected page
 # ---------------------------------------------------------------------------
 
 def clean_ticker(text: str) -> str:
@@ -800,53 +889,57 @@ def clean_ticker(text: str) -> str:
 
 show("""
 <div class="masthead">
-  <div class="kicker">FIN 330 &middot; Final Project</div>
-  <div class="title">Stock Trend &amp; Portfolio Dashboard</div>
-  <div class="sub">Trend, momentum and risk for one stock, plus a five-stock portfolio measured against the market.</div>
+  <div class="kicker">FIN 330 &middot; Stock Trend Analysis and Portfolio Performance Dashboard</div>
+  <div class="title">Investment Analytics</div>
+  <div class="sub">Stock trends, market risk and portfolio performance, using live data from Yahoo Finance.</div>
   <div class="rule"></div>
 </div>
 """)
 
-default_portfolio = [("AAPL", 0.20), ("MSFT", 0.20), ("JPM", 0.20), ("JNJ", 0.20), ("XOM", 0.20)]
+PAGES = {"stock": ":material/candlestick_chart: Stock Analysis", "portfolio": ":material/donut_large: Portfolio Performance"}
+page = st.segmented_control("Dashboard", options=list(PAGES), format_func=PAGES.get,
+                            default="stock", key="page", label_visibility="collapsed") or "stock"
+
+default_portfolio = [("AAPL", 20), ("MSFT", 20), ("JPM", 20), ("JNJ", 20), ("XOM", 20)]
 
 with st.sidebar:
-    show('<div class="side-kicker">Dashboard inputs</div><div class="side-title">Controls</div><div class="side-rule"></div>')
-    st.caption("Change any input and the dashboard updates.")
-    stock_ticker = clean_ticker(st.text_input("Stock ticker (Part 1)", "AAPL"))
-    benchmark = clean_ticker(st.text_input("Benchmark ticker", "SPY"))
-
-    st.subheader("Portfolio (Part 2)")
-    st.caption("Five stocks and their weights. Weights must add up to 1.00.")
-    tickers, weights = [], []
-    for i, (default_ticker, default_weight) in enumerate(default_portfolio, start=1):
-        col_t, col_w = st.columns([2, 1])
-        tickers.append(clean_ticker(col_t.text_input(f"Stock {i}", default_ticker, key=f"ticker_{i}")))
-        weights.append(col_w.number_input(
-            "Weight", min_value=0.0, max_value=1.0, value=default_weight,
-            step=0.05, format="%.2f", key=f"weight_{i}",
-        ))
-
-    total_weight = sum(weights)
-    if abs(total_weight - 1) <= 0.001:
-        show(f'<div class="wt ok">Total weight: {total_weight:.2f}</div>')
+    if page == "stock":
+        show('<div class="side-kicker">Part 1</div><div class="side-title">Stock Analysis</div><div class="side-rule"></div>')
+        with st.form("stock_form", border=False):
+            stock_ticker = clean_ticker(st.text_input("Stock ticker", "AAPL", key="stock_ticker"))
+            show('<div class="side-row"><span>Analysis period</span><b>6 months</b></div>')
+            st.form_submit_button("Analyze stock", use_container_width=True)
+        st.caption("Type a ticker symbol, then select Analyze stock.")
     else:
-        show(f'<div class="wt bad">Total weight: {total_weight:.2f} (must be 1.00)</div>')
+        show('<div class="side-kicker">Part 2</div><div class="side-title">Portfolio Setup</div><div class="side-rule"></div>')
+        with st.form("portfolio_form", border=False):
+            tickers, weights = [], []
+            for i, (default_ticker, default_weight) in enumerate(default_portfolio, start=1):
+                col_t, col_w = st.columns([2, 1])
+                tickers.append(clean_ticker(col_t.text_input(f"Holding {i}", default_ticker, key=f"ticker_{i}")))
+                weights.append(col_w.number_input(
+                    "Weight %", min_value=0, max_value=100, value=default_weight,
+                    step=5, key=f"weight_{i}",
+                ) / 100)
+            benchmark = clean_ticker(st.text_input("Benchmark", "SPY", key="benchmark"))
+            risk_free = st.number_input(
+                "Risk-free rate %", min_value=0.0, max_value=20.0, value=4.0, step=0.25, format="%.2f",
+                key="risk_free", help="Annual rate used in the Sharpe ratio, for example a U.S. Treasury yield.",
+            ) / 100
+            st.form_submit_button("Analyze portfolio", use_container_width=True)
 
-    risk_free = st.number_input(
-        "Annual risk-free rate", min_value=0.0, max_value=0.20,
-        value=0.04, step=0.005, format="%.3f",
-        help="Used in the Sharpe ratio. 0.04 means 4% per year.",
-    )
+        total_weight = sum(weights)
+        if abs(total_weight - 1) <= 0.001:
+            show(f'<div class="wt ok">Total allocation: {total_weight:.0%}</div>')
+        else:
+            show(f'<div class="wt bad">Total allocation: {total_weight:.0%} (must be 100%)</div>')
 
-tab1, tab2 = st.tabs(["Part 1 · Stock Analysis", "Part 2 · Portfolio Dashboard"])
-
-with tab1:
+if page == "stock":
     if not stock_ticker:
         st.error("Enter a stock ticker in the sidebar.")
     else:
         stock_tab(stock_ticker)
-
-with tab2:
+else:
     portfolio_tab(tickers, weights, benchmark, risk_free, total_weight)
 
 st.write("")
