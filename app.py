@@ -226,19 +226,19 @@ st.markdown(
 .overall.bad  { background: #F8ECEC; color: #7A2630; border-color: #EDD3D3; }
 
 /* ---------- navigation (segmented control) ---------- */
-[data-testid="stButtonGroup"] { width: 100%; margin: 10px 0 8px; }
-[data-testid="stButtonGroup"] > div { display: flex; gap: 12px; width: 100%; }
-[data-testid="stButtonGroup"] button { flex: 1 1 0; min-height: 58px; border-radius: 10px !important; padding: 14px 24px !important; border: 1px solid var(--line) !important;
+.st-key-page [data-testid="stButtonGroup"] { width: 100%; margin: 10px 0 8px; }
+.st-key-page [data-testid="stButtonGroup"] > div { display: flex; gap: 12px; width: 100%; }
+.st-key-page [data-testid="stButtonGroup"] button { flex: 1 1 0; min-height: 58px; border-radius: 10px !important; padding: 14px 24px !important; border: 1px solid var(--line) !important;
   background: var(--paper) !important; color: var(--ink) !important; font-family: var(--sans); font-weight: 700; }
-[data-testid="stButtonGroup"] button p { color: var(--ink) !important; font-weight: 700; font-size: 1.1rem; }
-[data-testid="stButtonGroup"] button [data-testid="stIconMaterial"] { font-size: 1.3rem; }
-[data-testid="stButtonGroup"] button:not([kind$="Active"]):not([aria-checked="true"]):hover { background: #F4F1E8 !important; }
-[data-testid="stButtonGroup"] button[kind$="Active"]:hover, [data-testid="stButtonGroup"] button[aria-checked="true"]:hover { background: #2A4A42 !important; }
-[data-testid="stButtonGroup"] button p { white-space: nowrap; overflow: visible; text-overflow: clip; }
-[data-testid="stButtonGroup"] button[kind$="Active"], [data-testid="stButtonGroup"] button[aria-checked="true"] {
+.st-key-page [data-testid="stButtonGroup"] button p { color: var(--ink) !important; font-weight: 700; font-size: 1.1rem; }
+.st-key-page [data-testid="stButtonGroup"] button [data-testid="stIconMaterial"] { font-size: 1.3rem; }
+.st-key-page [data-testid="stButtonGroup"] button:not([kind$="Active"]):not([aria-checked="true"]):hover { background: #F4F1E8 !important; }
+.st-key-page [data-testid="stButtonGroup"] button[kind$="Active"]:hover, .st-key-page [data-testid="stButtonGroup"] button[aria-checked="true"]:hover { background: #2A4A42 !important; }
+.st-key-page [data-testid="stButtonGroup"] button p { white-space: nowrap; overflow: visible; text-overflow: clip; }
+.st-key-page [data-testid="stButtonGroup"] button[kind$="Active"], .st-key-page [data-testid="stButtonGroup"] button[aria-checked="true"] {
   background: #1F3A33 !important; border-color: #1F3A33 !important; }
-[data-testid="stButtonGroup"] button[kind$="Active"] *, [data-testid="stButtonGroup"] button[aria-checked="true"] * { color: #FFFFFF !important; }
-[data-testid="stButtonGroup"] button * { color: var(--ink); }
+.st-key-page [data-testid="stButtonGroup"] button[kind$="Active"] *, .st-key-page [data-testid="stButtonGroup"] button[aria-checked="true"] * { color: #FFFFFF !important; }
+.st-key-page [data-testid="stButtonGroup"] button * { color: var(--ink); }
 
 /* ---------- sidebar form and analyze button ---------- */
 [data-testid="stSidebar"] [data-testid="stForm"] { border: none; padding: 0; }
@@ -392,6 +392,16 @@ st.markdown(
   -webkit-text-fill-color: #1F3A33 !important; font-weight: 700; }
 [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div,
 [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div > div { max-height: none !important; }
+
+[data-testid="stElementToolbar"] button[aria-label="Show data"] { display: none !important; }
+[class*="st-key-view_"] [data-testid="stButtonGroup"] { margin-bottom: -6px; }
+[class*="st-key-view_"] [data-testid="stButtonGroup"] button { min-height: 30px; padding: 4px 16px !important; border-radius: 999px !important;
+  border: 1px solid var(--line) !important; background: var(--paper) !important; }
+[class*="st-key-view_"] [data-testid="stButtonGroup"] button p { font-size: .85rem; font-weight: 700; color: var(--muted) !important; }
+[class*="st-key-view_"] [data-testid="stButtonGroup"] button[kind$="Active"],
+[class*="st-key-view_"] [data-testid="stButtonGroup"] button[aria-checked="true"] { background: #1F3A33 !important; border-color: #1F3A33 !important; }
+[class*="st-key-view_"] [data-testid="stButtonGroup"] button[kind$="Active"] p,
+[class*="st-key-view_"] [data-testid="stButtonGroup"] button[aria-checked="true"] p { color: #FFFFFF !important; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -514,6 +524,24 @@ def get_closes(tickers: list, period: str):
         if t not in closes.columns or closes[t].dropna().empty
     ]
     return closes, failed
+
+
+def chart_or_table(chart, table: pd.DataFrame, key: str, formats: dict):
+    """Show a chart with a one-click Chart / Table switch above it.
+
+    table: wide data (one row per date or holding); formats: column -> format string.
+    """
+    view = st.segmented_control("View", ["Chart", "Table"], default="Chart", key=f"view_{key}",
+                                label_visibility="collapsed") or "Chart"
+    if view == "Chart":
+        st.altair_chart(chart)
+    else:
+        shown = table.copy()
+        if isinstance(shown.index, pd.DatetimeIndex):
+            shown = shown.iloc[::-1]  # newest first
+            shown.index = shown.index.strftime("%b %d, %Y")
+            shown = shown.rename_axis("Date").reset_index()
+        st.dataframe(shown.style.format(formats, na_rep="–"), hide_index=True, height=360)
 
 
 def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, shade_first: bool = False,
@@ -707,7 +735,8 @@ def stock_tab(ticker: str, period: str = "6 months"):
     # 01 Price & Trend Analysis
     show(section("01", "Price &amp; Trend Analysis", f"Adjusted closing price with 20-day and 50-day moving averages over {period}"))
     chart_data = pd.DataFrame({"Closing price": price, "20-day MA": ma20, "50-day MA": ma50})
-    st.altair_chart(line_chart(chart_data, "Price ($)", "$,.0f", ["#1F3A33", "#C09A45", "#4F79A8"], shade_first=True))
+    chart_or_table(line_chart(chart_data, "Price ($)", "$,.0f", ["#1F3A33", "#C09A45", "#4F79A8"], shade_first=True),
+                   chart_data, "price", {c: "${:,.2f}" for c in chart_data.columns})
 
     # 02 Momentum & Risk Indicators
     show(section("02", "Momentum &amp; Risk Indicators", "14-day RSI momentum and 20-day annualized volatility"))
@@ -936,7 +965,8 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
         "Portfolio": (1 + port_returns).cumprod(),
         bench_label: (1 + bench_returns).cumprod(),
     })
-    st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY], end_labels=True).properties(height=420))
+    chart_or_table(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY], end_labels=True).properties(height=420),
+                   growth, "growth", {c: "${:,.4f}" for c in growth.columns})
 
     # 03 Individual Asset Performance
     show(section("03", "Individual Asset Performance", "Total return, volatility and Sharpe ratio by holding"))
@@ -968,7 +998,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     zero_line = alt.Chart(pd.DataFrame({"x": [0.0]})).mark_rule(color="#8A8678", strokeWidth=1.5).encode(x="x:Q")
     bars = alt.layer(bar_marks, zero_line, pos_labels, neg_labels).properties(height=340)
     st.caption("Total return over the analysis period.")
-    st.altair_chart(finish(bars))
+    chart_or_table(finish(bars), bar_data[["Holding", "Type", "Total return"]], "assets", {"Total return": "{:+.2%}"})
 
     display = table.rename_axis("Holding").reset_index()
     display.insert(1, "Company", [COMPANY_NAMES.get(t, "") for t in tickers] + ["Weighted portfolio", COMPANY_NAMES.get(benchmark, "Benchmark")])
@@ -1024,7 +1054,8 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
             )
             .properties(height=330)
         )
-        st.altair_chart(finish(day_bars))
+        chart_or_table(finish(day_bars), daily[[pick]].tail(60).rename(columns={pick: "Daily return"}),
+                       "daily", {"Daily return": "{:+.2%}"})
         st.caption(f"{pick} daily returns, last 60 trading days.")
     with d_right:
         summary = pd.DataFrame({
@@ -1226,8 +1257,6 @@ with st.sidebar:
         last = st.session_state.get("stock_run")
         show(f'<div class="side-status">Showing {saved["ticker"]} &middot; {saved["stock_period"]}'
              f'{" &middot; refreshed " + last if last else ""}</div>')
-        show('<div class="side-hint" style="margin-top:8px">Changes apply as soon as you make them. '
-             'Analyze Stock fetches the latest prices.</div>')
     else:
         show('<div class="side-kicker">Analysis settings</div><div class="side-title">Portfolio Setup</div><div class="side-rule"></div>')
         options = sorted(set(TICKER_CHOICES) | set(saved["holdings"]))
@@ -1293,8 +1322,6 @@ with st.sidebar:
         last = st.session_state.get("portfolio_run")
         show(f'<div class="side-status">Showing {len(picked)} holdings &middot; {portfolio_period}'
              f'{" &middot; refreshed " + last if last else ""}</div>')
-        show('<div class="side-hint" style="margin-top:8px">Changes apply as soon as you make them. '
-             'Analyze Portfolio fetches the latest prices.</div>')
     show('<div class="side-foot">Market data by Yahoo Finance</div>')
 
 save_to_address(saved)
