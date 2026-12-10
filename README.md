@@ -3,6 +3,7 @@
 FIN 330: Data Analytics in Finance, Final Project
 
 **Live app:** [Open the dashboard](https://stock-portfolio-dashboard-kijqcgvro82dcvdmbnajtl.streamlit.app/)
+
 **Group members:** Isha Tom, Brayden Bloms
 
 This Streamlit app has two parts:
