@@ -1191,7 +1191,7 @@ PAGES = {"stock": ":material/candlestick_chart: Stock Analysis", "portfolio": ":
 DEFAULTS = {
     "page": "stock", "ticker": "AAPL", "stock_period": "6 months",
     "holdings": ["AAPL", "MSFT", "JPM", "JNJ", "XOM"], "weights": {"AAPL": 20, "MSFT": 20, "JPM": 20, "JNJ": 20, "XOM": 20},
-    "benchmark": "SPY", "risk_free": 4.25, "portfolio_period": "6 months",
+    "benchmark": "SPY", "risk_free": 4.25, "portfolio_period": "1 year",
 }
 BENCHMARKS = ["SPY", "QQQ", "DIA", "IWM", "VTI", "AGG", "TLT", "GLD"]
 MIN_HOLDINGS, MAX_HOLDINGS = 2, 10
