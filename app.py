@@ -398,6 +398,35 @@ st.markdown(
 [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div > div { max-height: none !important; }
 
 [data-testid="stElementToolbar"] button[aria-label="Show data"] { display: none !important; }
+/* Tables, buttons and expanders keep the light look even if the viewer switches Streamlit to dark mode */
+.dtable { overflow: auto; border: 1px solid #E4DED2; border-radius: 10px; background: #FFFFFF; margin: 4px 0 10px; }
+.dtable table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: .85rem; color: #1E2A24; }
+.dtable thead th { position: sticky; top: 0; background: #F3F0E8; color: #5B675F; font-weight: 600; text-align: left;
+  padding: 8px 10px; border-bottom: 1px solid #E4DED2; white-space: nowrap; font-size: .78rem; }
+.dtable td { padding: 7px 10px; border-bottom: 1px solid #F0ECE3; white-space: nowrap; color: #1E2A24; background: #FFFFFF; }
+.dtable td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dtable th.num { text-align: right; }
+.dtable td.pos { color: #2F5D50; } .dtable td.neg { color: #8C2F39; }
+.dtable tr:hover td { background: #FAF7F0; }
+.dtable tr.row-port td { background: #EEF5EF; font-weight: 700; }
+.dtable tr.row-bench td { background: #F8ECEC; font-weight: 700; }
+.dtable tr:last-child td { border-bottom: none; }
+[data-testid="stDownloadButton"] button { background: #FFFFFF !important; color: #2F5D50 !important;
+  border: 1px solid #2F5D50 !important; border-radius: 8px; }
+[data-testid="stDownloadButton"] button * { color: #2F5D50 !important; }
+[data-testid="stDownloadButton"] button:hover { background: #2F5D50 !important; }
+[data-testid="stDownloadButton"] button:hover * { color: #FFFFFF !important; }
+[data-testid="stMain"] [data-testid="stExpander"] details { background: #FFFFFF !important; border: 1px solid #E4DED2 !important; border-radius: 10px; }
+[data-testid="stMain"] [data-testid="stExpander"] summary { background: #FFFFFF !important; color: #1E2A24 !important; }
+[data-testid="stMain"] [data-testid="stExpander"] summary * { color: #1E2A24 !important; }
+[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] { background: #FFFFFF !important; color: #1E2A24 !important; }
+[data-testid="stMain"] [data-testid="stSelectbox"] .react-aria-ComboBox div,
+[data-testid="stMain"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stMain"] [data-testid="stSelectbox"] input { background-color: #FFFFFF !important; color: #1E2A24 !important;
+  -webkit-text-fill-color: #1E2A24 !important; border-color: #D8D1C2 !important; }
+[data-testid="stMain"] [data-testid="stSelectbox"] svg { fill: #1E2A24 !important; color: #1E2A24 !important; }
+[data-testid="stMain"] [data-testid="stWidgetLabel"] p, [data-testid="stMain"] [data-testid="stCaptionContainer"] { color: #5B675F !important; }
+
 [class*="st-key-view_"] [data-testid="stButtonGroup"] { margin-bottom: -6px; }
 [class*="st-key-view_"] [data-testid="stButtonGroup"] button { min-height: 30px; padding: 4px 16px !important; border-radius: 999px !important;
   border: 1px solid var(--line) !important; background: var(--paper) !important; }
@@ -530,6 +559,35 @@ def get_closes(tickers: list, period: str):
     return closes, failed
 
 
+def html_table(df: pd.DataFrame, formats: dict, color_cols=(), row_class=None, height=None) -> None:
+    """Render a table as styled HTML so it looks the same in light and dark mode.
+
+    formats: column -> format string; color_cols: columns colored green/red by sign;
+    row_class: optional function(row) -> CSS class for the whole row; height: scroll height in px.
+    """
+    head = "".join(f'<th class="{"num" if pd.api.types.is_numeric_dtype(df[c]) else "txt"}">{c}</th>' for c in df.columns)
+    rows = []
+    for _, row in df.iterrows():
+        cls = row_class(row) if row_class else ""
+        cells = []
+        for c in df.columns:
+            v = row[c]
+            num = isinstance(v, (int, float, np.floating)) and not isinstance(v, bool)
+            if num and pd.isna(v):
+                text = "–"
+            elif c in formats and num:
+                text = formats[c].format(v)
+            else:
+                text = str(v)
+            tone = ""
+            if num and not pd.isna(v) and c in color_cols:
+                tone = " neg" if v < 0 else " pos"
+            cells.append(f'<td class="{"num" if num else "txt"}{tone}">{text}</td>')
+        rows.append(f'<tr class="{cls}">{"".join(cells)}</tr>')
+    style = f' style="max-height:{height}px"' if height else ""
+    show(f'<div class="dtable"{style}><table><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def chart_or_table(chart, table: pd.DataFrame, key: str, formats: dict):
     """Show a chart with a one-click Chart / Table switch above it.
 
@@ -545,7 +603,7 @@ def chart_or_table(chart, table: pd.DataFrame, key: str, formats: dict):
             shown = shown.iloc[::-1]  # newest first
             shown.index = shown.index.strftime("%b %d, %Y")
             shown = shown.rename_axis("Date").reset_index()
-        st.dataframe(shown.style.format(formats, na_rep="–"), hide_index=True, height=360)
+        html_table(shown, formats, color_cols=[c for c, f in formats.items() if "+" in f], height=360)
 
 
 def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, shade_first: bool = False,
@@ -1007,28 +1065,9 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     display = table.rename_axis("Holding").reset_index()
     display.insert(1, "Company", [COMPANY_NAMES.get(t, "") for t in tickers] + ["Weighted portfolio", COMPANY_NAMES.get(benchmark, "Benchmark")])
 
-    def highlight(row):
-        if row["Holding"] == "Portfolio":
-            return ["background-color: #EEF5EF; font-weight: 700"] * len(row)
-        if row["Holding"] == bench_label:
-            return ["background-color: #F8ECEC; font-weight: 700"] * len(row)
-        return [""] * len(row)
-
-    def red_if_negative(value):
-        return f"color: {BURGUNDY}" if isinstance(value, float) and value < 0 else ""
-
-    styled = (
-        display.style
-        .apply(highlight, axis=1)
-        .map(red_if_negative, subset=["Total return", "Annualized return (arithmetic)", "Sharpe ratio"])
-        .format({
-            "Total return": "{:.2%}",
-            "Annualized return (arithmetic)": "{:.2%}",
-            "Annualized volatility": "{:.2%}",
-            "Sharpe ratio": "{:.2f}",
-        })
-    )
-    st.dataframe(styled, hide_index=True)
+    html_table(display, {"Total return": "{:.2%}", "Annualized return (arithmetic)": "{:.2%}",
+                         "Annualized volatility": "{:.2%}", "Sharpe ratio": "{:.2f}"},
+               row_class=lambda r: "row-port" if r["Holding"] == "Portfolio" else ("row-bench" if r["Holding"] == bench_label else ""))
     st.download_button("Download performance table (CSV)", display.to_csv(index=False).encode(),
                        "portfolio_performance.csv", "text/csv", icon=":material/download:")
 
@@ -1068,25 +1107,15 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
             "Worst day": daily.min(),
             "Up days": (daily > 0).mean(),
         }).rename(index={bench_label: benchmark}).rename_axis("Holding").reset_index()
-        st.dataframe(
-            summary.style.format({"Average day": "{:+.2%}", "Best day": "{:+.2%}", "Worst day": "{:+.2%}", "Up days": "{:.0%}"}),
-            hide_index=True,
-        )
+        html_table(summary, {"Average day": "{:+.2%}", "Best day": "{:+.2%}", "Worst day": "{:+.2%}", "Up days": "{:.0%}"},
+                   row_class=lambda r: "row-port" if r["Holding"] == "Portfolio" else ("row-bench" if r["Holding"] == benchmark else ""))
         st.caption("Up days: share of trading days with a positive return.")
-
-    def red_green(value):
-        if not isinstance(value, float):
-            return ""
-        return f"color: {BURGUNDY}" if value < 0 else f"color: {FOREST}"
 
     with st.expander(f"Daily returns table: every stock, the portfolio and {benchmark} ({len(daily)} trading days)", expanded=True):
         full = daily.iloc[::-1].copy()
         full.index = full.index.strftime("%a %b %d, %Y")
         full = full.rename_axis("Date").reset_index()
-        st.dataframe(
-            full.style.map(red_green, subset=list(daily.columns)).format({c: "{:+.2%}" for c in daily.columns}),
-            hide_index=True, height=360,
-        )
+        html_table(full, {c: "{:+.2%}" for c in daily.columns}, color_cols=list(daily.columns), height=360)
         st.download_button("Download daily returns (CSV)", daily.to_csv().encode(), "daily_returns.csv", "text/csv", icon=":material/download:")
 
     # 05 Financial Interpretation
