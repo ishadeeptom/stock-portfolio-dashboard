@@ -543,14 +543,20 @@ PERIODS = {
     "1 year": pd.DateOffset(years=1), "2 years": pd.DateOffset(years=2),
     "3 years": pd.DateOffset(years=3), "5 years": pd.DateOffset(years=5),
 }
-STOCK_PERIODS = ["3 months", "6 months", "1 year", "2 years", "5 years"]
-PORTFOLIO_PERIODS = ["6 months", "1 year", "2 years", "3 years", "5 years"]
+YTD = "Year to date"   # from January 1 of the current year
+STOCK_PERIODS = ["3 months", "6 months", YTD, "1 year", "2 years", "5 years"]
+PORTFOLIO_PERIODS = ["6 months", YTD, "1 year", "2 years", "3 years", "5 years"]
 
 
 def get_closes(tickers: list, period: str):
     """Return (prices, failed) for a period such as '6 months'. 'failed' lists tickers with no usable data."""
     end = data_cutoff()
-    start = end - PERIODS[period]
+    if period == YTD:
+        start = pd.Timestamp(year=end.year, month=1, day=1)
+        if start >= end:                      # on January 1 there is no data yet this year
+            start = end - pd.Timedelta(days=1)
+    else:
+        start = end - PERIODS[period]
     closes = download_closes(tuple(tickers), start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d"))
     failed = [
         t for t in tickers
@@ -746,7 +752,7 @@ def stock_tab(ticker: str, period: str = "6 months"):
         return
     price = closes[ticker].dropna()
     if len(price) < 51:
-        st.error("Not enough price history to calculate a 50-day moving average.")
+        st.error("Not enough price history to calculate a 50-day moving average. Choose a longer analysis period.")
         return
 
     # Step 3: current price and moving averages
