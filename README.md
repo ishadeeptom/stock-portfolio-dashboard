@@ -104,6 +104,7 @@ The dashboard covers:
 | File | Purpose |
 |---|---|
 | `app.py` | The complete Streamlit app, with commented code |
+| `FIN330_Final_Project.ipynb` | Supporting Google Colab notebook: the same analysis step by step, with charts and the written interpretation |
 | `requirements.txt` | Python packages needed to run the app |
 | `.streamlit/config.toml` | App color theme |
 | `README.md` | This file |
