@@ -84,7 +84,7 @@ st.markdown(
 .stApp [data-baseweb="input"] { border: 1px solid #C9D8CE !important; border-radius: 8px; }
 
 /* ---------- sidebar: deep forest with a gold rule across the top ---------- */
-[data-testid="stSidebar"] { background: #1F3A33 !important; border-top: 6px solid #C99A3B; border-right: none; }
+[data-testid="stSidebar"] { background: #1F3A33 !important; border-right: none; }
 [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {
   font-family: var(--serif); font-weight: 700; color: #FFFFFF !important; }
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { color: #D9E2DC !important; font-weight: 600; }
@@ -226,9 +226,15 @@ st.markdown(
 .overall.bad  { background: #F8ECEC; color: #7A2630; border-color: #EDD3D3; }
 
 /* ---------- navigation (segmented control) ---------- */
-[data-testid="stButtonGroup"] button { border-radius: 10px !important; padding: 10px 20px !important; border: 1px solid var(--line) !important;
+[data-testid="stButtonGroup"] { width: 100%; margin: 10px 0 8px; }
+[data-testid="stButtonGroup"] > div { display: flex; gap: 12px; width: 100%; }
+[data-testid="stButtonGroup"] button { flex: 1 1 0; min-height: 58px; border-radius: 10px !important; padding: 14px 24px !important; border: 1px solid var(--line) !important;
   background: var(--paper) !important; color: var(--ink) !important; font-family: var(--sans); font-weight: 700; }
-[data-testid="stButtonGroup"] button p { color: var(--ink) !important; font-weight: 700; font-size: .95rem; }
+[data-testid="stButtonGroup"] button p { color: var(--ink) !important; font-weight: 700; font-size: 1.1rem; }
+[data-testid="stButtonGroup"] button [data-testid="stIconMaterial"] { font-size: 1.3rem; }
+[data-testid="stButtonGroup"] button:not([kind$="Active"]):not([aria-checked="true"]):hover { background: #F4F1E8 !important; }
+[data-testid="stButtonGroup"] button[kind$="Active"]:hover, [data-testid="stButtonGroup"] button[aria-checked="true"]:hover { background: #2A4A42 !important; }
+[data-testid="stButtonGroup"] button p { white-space: nowrap; overflow: visible; text-overflow: clip; }
 [data-testid="stButtonGroup"] button[kind$="Active"], [data-testid="stButtonGroup"] button[aria-checked="true"] {
   background: #1F3A33 !important; border-color: #1F3A33 !important; }
 [data-testid="stButtonGroup"] button[kind$="Active"] *, [data-testid="stButtonGroup"] button[aria-checked="true"] * { color: #FFFFFF !important; }
@@ -240,6 +246,16 @@ st.markdown(
   width: 100%; background: #E3C27A !important; color: #1F3A33 !important; border: none !important; border-radius: 8px;
   padding: 12px 0; font-weight: 800; }
 [data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button p { color: #1F3A33 !important; font-weight: 800; font-size: 1rem; }
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button {
+  transition: background-color .15s ease, transform .08s ease, box-shadow .15s ease; box-shadow: 0 2px 0 #B8964F; }
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button:hover { background: #EDCF8E !important; }
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button:active {
+  background: #C9A55A !important; transform: translateY(2px); box-shadow: 0 0 0 #B8964F; }
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button:focus-visible { outline: 3px solid #FFFFFF !important; outline-offset: 2px; }
+.side-status { display: flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: .82rem; color: #8FD3B0;
+  margin-top: 10px; }
+.side-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8FD3B0; }
+[data-testid="stSidebar"] [data-testid="stNumberInput"] label p { color: #D9E2DC !important; }
 .side-row { display: flex; justify-content: space-between; font-family: var(--sans); font-size: .9rem; color: #D9E2DC;
   padding: 8px 0; border-top: 1px solid #3A5F55; }
 .side-row b { color: #FFFFFF; }
@@ -326,6 +342,13 @@ st.markdown(
 [data-testid="stSidebar"] [data-testid="stTextInputRootElement"] span[data-testid="stIconMaterial"],
 [data-testid="stSidebar"] [data-baseweb="input"] [data-testid="stIconMaterial"] { color: #E3C27A !important; }
 .st-key-alloc_card [data-testid="stVegaLiteChart"], .st-key-alloc_card [data-testid="stArrowVegaLiteChart"] { border: none; }
+
+[data-testid="stSidebar"] [data-testid="stTooltipIcon"], [data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] { opacity: 1 !important; }
+[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg, [data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] svg {
+  color: #E3C27A !important; stroke: #E3C27A !important; opacity: 1 !important; }
+[data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] button, [data-testid="stSidebar"] [data-testid="stTooltipIcon"] button { background: transparent !important; }
+.h2h td.adv { font-size: 1.05rem; }
+.h2h td.adv.good { color: #2F5D50; } .h2h td.adv.bad { color: #8C2F39; }
 </style>
 """,
     unsafe_allow_html=True,
@@ -377,11 +400,11 @@ def gauge_card(label, value_text, status_html, value, max_value, bands, ticks, a
 </div>"""
 
 
-def finish(chart):
+def finish(chart, right_pad: int = 22):
     """Shared chart styling: white background, soft grid, muted labels."""
     font = "Inter"
     return (
-        chart.configure(background="#FFFFFF", padding={"left": 16, "right": 22, "top": 14, "bottom": 10})
+        chart.configure(background="#FFFFFF", padding={"left": 16, "right": right_pad, "top": 14, "bottom": 10})
         .configure_axis(labelColor="#55544D", titleColor="#55544D", gridColor="#E4DED2",
                         domain=False, tickColor="#E4DED2", labelFont=font, titleFont=font)
         .configure_legend(labelFont=font, labelColor=INK, labelFontSize=13, symbolSize=160)
@@ -429,7 +452,8 @@ def get_closes(tickers: list, period: str):
     return closes, failed
 
 
-def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, shade_first: bool = False):
+def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, shade_first: bool = False,
+               end_labels: bool = False, label_format: str = "$.4f"):
     """Line chart with hover tooltips. Each column of 'data' becomes one line.
 
     shade_first adds a soft shaded area under the first line.
@@ -465,6 +489,26 @@ def line_chart(data: pd.DataFrame, y_title: str, y_format: str, colors: list, sh
             .encode(y=alt.Y("Value:Q", scale=y_scale), y2="floor:Q", tooltip=alt.value(None))
         )
         chart = alt.layer(area, lines)
+    if end_labels:
+        # Final value of each line, written at the right edge. The date axis is
+        # extended a little past the last day so the labels fit inside the chart.
+        first_day, last_day = long["Date"].min(), long["Date"].max()
+        x_scale = alt.Scale(domain=[first_day.isoformat(), (last_day + (last_day - first_day) * 0.11).isoformat()])
+        last_ms = int(pd.Timestamp(last_day).timestamp() * 1000)
+        hide_future = alt.Axis(labelExpr=f"datum.value > {last_ms} ? '' : datum.label")
+        chart = chart.encode(x=alt.X("Date:T", title=None, scale=x_scale, axis=hide_future))
+        ends = long.sort_values("Date").groupby("Series", as_index=False).last()
+        ends["Text"] = ends["Value"].map(lambda v: format(v, label_format.lstrip("$")))
+        if label_format.startswith("$"):
+            ends["Text"] = "$" + ends["Text"]
+        end_base = alt.Chart(ends).encode(
+            x=alt.X("Date:T", scale=x_scale), y=alt.Y("Value:Q", scale=y_scale),
+            color=alt.Color("Series:N", scale=alt.Scale(domain=list(data.columns), range=colors), legend=None),
+        )
+        dots = end_base.mark_point(filled=True, size=80, opacity=1)
+        tags = end_base.mark_text(align="left", dx=10, font="Inter", fontSize=15, fontWeight="bold").encode(text="Text:N")
+        chart = alt.layer(chart, dots, tags)
+        return finish(chart.properties(height=330))
     return finish(chart.properties(height=330))
 
 
@@ -694,7 +738,7 @@ def performance(daily: pd.Series, risk_free: float) -> dict:
     }
 
 
-DONUT_COLORS = ["#24493F", "#4A7A68", "#8FA89D", "#C4A464", "#94565B"]
+DONUT_COLORS = ["#24493F", "#4A7A68", "#8FA89D", "#C4A464", "#94565B", "#4F79A8", "#B9824A", "#6E8B5A", "#7A5C7E", "#A3A39B"]
 
 
 def pp(diff: float) -> str:
@@ -799,19 +843,26 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
     # 01 Benchmark Comparison
     show(section("01", "Benchmark Comparison", "Portfolio versus benchmark on return, volatility and Sharpe ratio"))
 
-    def cell(text, wins):
-        return f'<td class="win">{text}<span class="tag">BETTER</span></td>' if wins else f"<td>{text}</td>"
+    # Advantage = how much the portfolio leads (or trails) the benchmark, from unrounded values
+    ret_gap = port["Total return"] - bench["Total return"]
+    vol_gap = port["Annualized volatility"] - bench["Annualized volatility"]
+    sharpe_gap = port["Sharpe ratio"] - bench["Sharpe ratio"]
 
-    port_vol_better = port["Annualized volatility"] < bench["Annualized volatility"]
+    def adv(text, good):
+        return f'<td class="adv {"good" if good else "bad"}">{text}</td>'
+
     show(f"""
 <table class="h2h">
-  <tr><th>Measure</th><th>Portfolio</th><th>{benchmark}</th></tr>
+  <tr><th>Measure</th><th>Portfolio</th><th>{benchmark}</th><th>Portfolio advantage</th></tr>
   <tr><td class="metric">Total return<span>Higher is better</span></td>
-      {cell(f"{port['Total return']:+.2%}", beat)}{cell(f"{bench['Total return']:+.2%}", not beat)}</tr>
-  <tr><td class="metric">Annualized volatility<span>Lower is better (less risk)</span></td>
-      {cell(f"{port['Annualized volatility']:.2%}", port_vol_better)}{cell(f"{bench['Annualized volatility']:.2%}", not port_vol_better)}</tr>
-  <tr><td class="metric">Sharpe ratio<span>Higher is better (return per unit of risk)</span></td>
-      {cell(f"{port['Sharpe ratio']:.2f}", more_efficient)}{cell(f"{bench['Sharpe ratio']:.2f}", not more_efficient)}</tr>
+      <td>{port['Total return']:+.2%}</td><td>{bench['Total return']:+.2%}</td>
+      {adv(f"{ret_gap * 100:+.2f} pp", ret_gap > 0)}</tr>
+  <tr><td class="metric">Annualized volatility<span>Lower historical volatility is better</span></td>
+      <td>{port['Annualized volatility']:.2%}</td><td>{bench['Annualized volatility']:.2%}</td>
+      {adv(f"{abs(vol_gap) * 100:.2f} pp {'lower' if vol_gap < 0 else 'higher'}", vol_gap < 0)}</tr>
+  <tr><td class="metric">Sharpe ratio<span>Higher risk-adjusted return is better</span></td>
+      <td>{port['Sharpe ratio']:.2f}</td><td>{bench['Sharpe ratio']:.2f}</td>
+      {adv(f"{sharpe_gap:+.2f}", sharpe_gap > 0)}</tr>
 </table>""")
 
     # 02 Historical Performance: growth of $1 is the largest chart on the page
@@ -820,7 +871,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
         "Portfolio": (1 + port_returns).cumprod(),
         bench_label: (1 + bench_returns).cumprod(),
     })
-    st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY]).properties(height=420))
+    st.altair_chart(line_chart(growth, "Value of $1", "$.2f", [FOREST, BURGUNDY], end_labels=True).properties(height=420))
 
     # 03 Individual Asset Performance
     show(section("03", "Individual Asset Performance", "Total return, volatility and Sharpe ratio by holding"))
@@ -886,15 +937,18 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
 
     d_left, d_right = st.columns([3, 2], gap="medium")
     with d_left:
-        # Bars for the portfolio's last 60 trading days: green for up days, burgundy for down days
-        last = port_returns.tail(60).rename("Return").rename_axis("Date").reset_index()
+        # Pick any holding, the portfolio or the benchmark; bars show its last 60 trading days
+        choices = ["Portfolio", bench_label] + tickers
+        pick = st.selectbox("Show daily returns for", choices, key="daily_pick",
+                            format_func=lambda c: f"{c} ({COMPANY_NAMES[c]})" if c in COMPANY_NAMES else c)
+        last = daily[pick].tail(60).rename("Return").rename_axis("Date").reset_index()
         last["Day"] = np.where(last["Return"] >= 0, "Up day", "Down day")
         day_bars = (
             alt.Chart(last)
             .mark_bar(width={"band": 0.75})
             .encode(
                 x=alt.X("Date:T", title=None),
-                y=alt.Y("Return:Q", title="Portfolio daily return", axis=alt.Axis(format=".1%")),
+                y=alt.Y("Return:Q", title="Daily return", axis=alt.Axis(format=".1%")),
                 color=alt.Color("Day:N", scale=alt.Scale(domain=["Up day", "Down day"], range=[FOREST, BURGUNDY]),
                                 legend=alt.Legend(orient="top", title=None, symbolType="square", symbolSize=180)),
                 tooltip=[alt.Tooltip("Date:T"), alt.Tooltip("Return:Q", format="+.2%")],
@@ -902,7 +956,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
             .properties(height=330)
         )
         st.altair_chart(finish(day_bars))
-        st.caption("Portfolio daily returns, last 60 trading days.")
+        st.caption(f"{pick} daily returns, last 60 trading days.")
     with d_right:
         summary = pd.DataFrame({
             "Average day": daily.mean(),
@@ -947,7 +1001,7 @@ def portfolio_tab(tickers: list, weights: list, benchmark: str, risk_free: float
                 "Higher historical volatility" if more_risky else "Lower historical volatility",
                 f"{port['Annualized volatility']:.2%} compared with {benchmark}'s {bench['Annualized volatility']:.2%}."),
         insight("good" if more_efficient else "bad", "gauge", "Risk-adjusted",
-                "More efficient" if more_efficient else "Less efficient",
+                "Higher risk-adjusted return" if more_efficient else "Lower risk-adjusted return",
                 f"Sharpe ratio of {port['Sharpe ratio']:.2f} compared with {bench['Sharpe ratio']:.2f}."),
     ]
     show('<div class="insights">' + "".join(cards) + '</div>')
@@ -986,18 +1040,50 @@ def clean_ticker(text: str) -> str:
 
 show("""
 <div class="masthead">
-  <div class="kicker">FIN 330 &middot; Stock Trend Analysis and Portfolio Performance Dashboard</div>
+  <div class="kicker">FIN 330 &middot; Data Analytics in Finance</div>
   <div class="title">Investment Analytics</div>
-  <div class="sub">Stock trends, market risk and portfolio performance, using the latest available Yahoo Finance data.</div>
+  <div class="sub">Stock Trend Analysis and Portfolio Performance Dashboard, using the latest available Yahoo Finance data.</div>
   <div class="rule"></div>
 </div>
 """)
 
 PAGES = {"stock": ":material/candlestick_chart: Stock Analysis", "portfolio": ":material/donut_large: Portfolio Performance"}
-page = st.segmented_control("Dashboard", options=list(PAGES), format_func=PAGES.get,
-                            default="stock", key="page", label_visibility="collapsed") or "stock"
+nav_args = dict(options=list(PAGES), format_func=PAGES.get, default="stock", key="page", label_visibility="collapsed")
+try:
+    page = st.segmented_control("Dashboard", width="stretch", **nav_args) or "stock"
+except TypeError:  # older Streamlit versions without the width option
+    page = st.segmented_control("Dashboard", **nav_args) or "stock"
 
-default_portfolio = [("AAPL", 20), ("MSFT", 20), ("JPM", 20), ("JNJ", 20), ("XOM", 20)]
+# Suggested tickers fill new holding slots; five holdings is the assignment's setup
+SUGGESTED = ["AAPL", "MSFT", "JPM", "JNJ", "XOM", "NVDA", "PG", "KO", "AMZN", "V"]
+MIN_HOLDINGS, MAX_HOLDINGS = 2, 10
+
+
+def equal_weights(n: int) -> list:
+    """Whole-number weights that add up to exactly 100, e.g. 3 -> [34, 33, 33]."""
+    base, extra = divmod(100, n)
+    return [base + 1 if i < extra else base for i in range(n)]
+
+
+def on_count_change():
+    """When the number of holdings changes, fill new slots and split weights evenly."""
+    n = st.session_state["n_holdings"]
+    for i, w in enumerate(equal_weights(n), start=1):
+        st.session_state[f"weight_{i}"] = w
+        st.session_state.setdefault(f"ticker_{i}", SUGGESTED[i - 1])
+
+
+def now_central() -> str:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("America/Chicago")).strftime("%I:%M:%S %p CT").lstrip("0")
+
+
+# Starting values, set once per visit
+st.session_state.setdefault("n_holdings", 5)
+for i, w in enumerate(equal_weights(5), start=1):
+    st.session_state.setdefault(f"ticker_{i}", SUGGESTED[i - 1])
+    st.session_state.setdefault(f"weight_{i}", w)
 
 with st.sidebar:
     if page == "stock":
@@ -1007,19 +1093,28 @@ with st.sidebar:
                                                       icon=":material/search:", placeholder="Ticker symbol"))
             show('<div class="side-hint">Examples: AAPL, MSFT, TSLA</div>'
                  '<div class="side-row"><span>Analysis period</span><b>6 months</b></div>')
-            st.form_submit_button("Analyze Stock", use_container_width=True)
+            clicked = st.form_submit_button("Analyze Stock", use_container_width=True)
+        if clicked:
+            st.session_state["stock_run"] = (stock_ticker, now_central())
+            st.toast(f"Analysis updated for {stock_ticker}", icon=":material/check_circle:")
+        last = st.session_state.get("stock_run")
+        if last:
+            show(f'<div class="side-status">Last analyzed {last[0]} at {last[1]}</div>')
     else:
         show('<div class="side-kicker">Analysis settings</div><div class="side-title">Portfolio Setup</div><div class="side-rule"></div>')
+        n = st.number_input("Number of holdings", min_value=MIN_HOLDINGS, max_value=MAX_HOLDINGS, step=1,
+                            key="n_holdings", on_change=on_count_change,
+                            help="The assignment uses 5. Changing this splits the weights evenly; adjust them as needed.")
         with st.form("portfolio_form", border=False):
             show('<div class="side-cols"><span>Stock ticker</span><span>Weight (%)</span></div>')
             tickers, weights = [], []
-            for i, (default_ticker, default_weight) in enumerate(default_portfolio, start=1):
+            for i in range(1, n + 1):
                 col_t, col_w = st.columns([2, 1])
-                tickers.append(clean_ticker(col_t.text_input(f"Holding {i}", default_ticker, key=f"ticker_{i}",
+                tickers.append(clean_ticker(col_t.text_input(f"Holding {i}", key=f"ticker_{i}",
                                                              label_visibility="collapsed")))
                 weights.append(col_w.number_input(
-                    f"Weight {i} (%)", min_value=0, max_value=100, value=default_weight,
-                    step=5, key=f"weight_{i}", label_visibility="collapsed",
+                    f"Weight {i} (%)", min_value=0, max_value=100, step=1,
+                    key=f"weight_{i}", label_visibility="collapsed",
                 ) / 100)
             total_weight = sum(weights)
             if abs(total_weight - 1) <= 0.001:
@@ -1032,7 +1127,13 @@ with st.sidebar:
                 key="risk_free", help="Annual rate used in the Sharpe ratio, for example a U.S. Treasury yield.",
             ) / 100
             show('<div class="side-row"><span>Analysis period</span><b>1 year</b></div>')
-            st.form_submit_button("Analyze Portfolio", use_container_width=True)
+            clicked = st.form_submit_button("Analyze Portfolio", use_container_width=True)
+        if clicked:
+            st.session_state["portfolio_run"] = now_central()
+            st.toast(f"Portfolio analysis updated ({n} holdings)", icon=":material/check_circle:")
+        last = st.session_state.get("portfolio_run")
+        if last:
+            show(f'<div class="side-status">Last analyzed at {last}</div>')
     show('<div class="side-foot">Market data by Yahoo Finance</div>')
 
 if page == "stock":
